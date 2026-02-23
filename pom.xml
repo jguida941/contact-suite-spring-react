@@ -29,7 +29,7 @@
             Spring Boot 3.4 uses JUnit 5.10.x by default, which matches our needs.
         -->
         <junit.jupiter.version>5.10.3</junit.jupiter.version>
-        <surefire.version>3.5.4</surefire.version>
+        <surefire.version>3.5.5</surefire.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
         <spotbugs.maven.plugin.version>4.9.8.1</spotbugs.maven.plugin.version>
         <jacoco.version>0.8.14</jacoco.version>
