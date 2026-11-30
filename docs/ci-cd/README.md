@@ -2,6 +2,8 @@
 
 Continuous Integration and Deployment planning and tooling.
 
+[Pipeline jobs and runners](pipeline.md) · [Test strategy, quality gates, and reports](quality-reports.md)
+
 ## Contents
 
 | Document | Purpose |

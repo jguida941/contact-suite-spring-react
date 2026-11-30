@@ -2,7 +2,14 @@
 
 Feature design briefs and architectural planning documents.
 
-## Contents
+## Implementation guides
+
+- [Application architecture](application.md) covers the layers, configuration, wiring tests, and source map.
+- [Domain services](domain-services.md) pairs each aggregate with its persistence flow and test cases.
+- [REST API and React UI](api-and-ui.md) covers the endpoints and the screens that call them.
+- [Security and observability](security-and-observability.md) follows requests through authentication, logging, and rate limiting.
+
+## Design briefs
 
 | Document | Purpose |
 |----------|---------|

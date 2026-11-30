@@ -3,7 +3,7 @@
 **Status**: Accepted | **Date**: 2025-11-20 | **Owners**: Justin Guida
 
 
-**Related**: [pom.xml](../../pom.xml) (spotbugs-maven-plugin), [README](../../README.md#spotbugs), [CI/CD plan](../ci-cd/ci_cd_plan.md)
+**Related**: [pom.xml](../../pom.xml) (spotbugs-maven-plugin), [SpotBugs report](../ci-cd/quality-reports.md#spotbugs), [CI/CD plan](../ci-cd/ci_cd_plan.md)
 
 ## Context
 - SpotBugs is required for the course rubric, but the upstream launcher historically lagged when new JDK releases arrived (e.g., JDK 23).

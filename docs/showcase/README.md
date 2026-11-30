@@ -2,6 +2,8 @@
 
 Materials for demonstrating the project to recruiters, interviewers, and portfolio visitors.
 
+[Project history and milestones](project-history.md) traces the original CS320 assignment through the Spring Boot and React implementation.
+
 ## Contents
 
 | Document | Purpose |

@@ -3,7 +3,7 @@
 **Status**: Accepted | **Date**: 2025-11-20 | **Owners**: Justin Guida
 
 
-**Related**: [pom.xml](../../pom.xml), [java-ci workflow](../../.github/workflows/java-ci.yml), [CI/CD plan](../ci-cd/ci_cd_plan.md), [README](../../README.md#static-analysis--quality-gates)
+**Related**: [pom.xml](../../pom.xml), [java-ci workflow](../../.github/workflows/java-ci.yml), [CI/CD plan](../ci-cd/ci_cd_plan.md), [Quality gates](../ci-cd/quality-reports.md#static-analysis--quality-gates)
 
 ## Context
 - The project must prove correctness with more than unit tests; instructors expect concrete coverage, mutation, static analysis, and security scanning metrics.

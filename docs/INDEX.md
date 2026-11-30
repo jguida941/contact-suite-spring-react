@@ -1,6 +1,16 @@
-# CS320 Milestone 1 - Repository Index
+# Contact Suite documentation
 
-Index for easy navigation of the CS320 Milestone 1 codebase.
+| Start here | What you’ll find |
+| --- | --- |
+| [Local development and CLI](operations/local-development.md) | Setup, database profiles, commands, and test runs |
+| [Application architecture](architecture/application.md) | Layers, design decisions, Spring configuration, and an annotated source map |
+| [Domain and services](architecture/domain-services.md) | Validation rules, persistence diagrams, and tests for each of the four aggregates |
+| [REST API and React UI](architecture/api-and-ui.md) | Endpoints, filters, UI components, and how the client calls the API |
+| [Security and observability](architecture/security-and-observability.md) | Authentication, authorization, request tracing, and metrics |
+| [Quality reports](ci-cd/quality-reports.md) and [CI/CD pipeline](ci-cd/pipeline.md) | How to run the checks, interpret a report, and set up a runner |
+| [Project history](showcase/project-history.md) and [decision records](adrs/README.md) | Original CS320 scope, delivery milestones, and why the design changed |
+
+[Back to the project](../README.md)
 
 ## Planning & Requirements
 
@@ -36,14 +46,14 @@ Index for easy navigation of the CS320 Milestone 1 codebase.
 | [`../scripts/runtime_env.py`](../scripts/runtime_env.py) | Environment configuration helpers |
 | [`design-notes/notes/clitool.md`](design-notes/notes/clitool.md) | CLI design document |
 
-> See [README CLI Tool section](../README.md#cli-tool) for usage.
+> See [CLI command reference](operations/local-development.md#command-reference) for usage.
 
 ## Security
 
 | Path | Purpose |
 |------|---------|
 | [`adrs/ADR-0052-production-auth-system.md`](adrs/ADR-0052-production-auth-system.md) | Production-grade auth system (ADR) |
-| [`agents.md`](agents.md) | AI implementation runbook for ADR-0052 (batch execution guidance) |
+| [Authentication implementation plan](design-notes/notes/production-auth-system-plan.md) | Implementation plan for ADR-0052 |
 | [`security-reviews/`](security-reviews/) | Security audit reports |
 | [`../src/main/java/contactapp/security/`](../src/main/java/contactapp/security/) | JWT auth, User entity, SecurityConfig |
 

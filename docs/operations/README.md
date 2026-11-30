@@ -2,6 +2,8 @@
 
 Guides for deploying, running, and monitoring the Contact Service application.
 
+[Local development and CLI commands](local-development.md) covers the H2 and PostgreSQL setup paths.
+
 ## Documents
 
 | Document | Description |
