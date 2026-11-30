@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getNonce, setNonce } from 'get-nonce';
 import { configureStyleNonce, getCspNonce } from './csp';
 
@@ -50,5 +50,39 @@ describe('CSP style ownership', () => {
       resolve(frontendRoot, '../../src/main/java/contactapp/security/SecurityConfig.java'), 'utf8',
     );
     expect(securityConfig).toContain(`SONNER_STYLE_HASH = "${hash}"`);
+  });
+
+  it('allows the empty bootstrap and complete CSS actually inserted by Sonner', async () => {
+    const insertions: { element: HTMLStyleElement; initialText: string }[] = [];
+    const append = document.head.appendChild.bind(document.head);
+    const observer = vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(node: T): T => {
+      if (node instanceof HTMLStyleElement) {
+        insertions.push({ element: node, initialText: node.textContent ?? '' });
+      }
+      return append(node);
+    });
+
+    try {
+      await import('sonner');
+      expect(insertions).toHaveLength(1);
+      expect(insertions[0].initialText).toBe('');
+      expect(insertions[0].element.textContent).not.toBe('');
+
+      const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+      const securityConfig = readFileSync(
+        resolve(frontendRoot, '../../src/main/java/contactapp/security/SecurityConfig.java'), 'utf8',
+      );
+      const states = [
+        ['SONNER_BOOTSTRAP_STYLE_HASH', insertions[0].initialText],
+        ['SONNER_STYLE_HASH', insertions[0].element.textContent ?? ''],
+      ];
+      for (const [constant, css] of states) {
+        const hash = 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64');
+        expect(securityConfig).toContain(`${constant} = "${hash}"`);
+      }
+    } finally {
+      observer.mockRestore();
+      insertions.forEach(({ element }) => element.remove());
+    }
   });
 });

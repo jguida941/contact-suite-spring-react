@@ -73,6 +73,8 @@ public class SecurityConfig {
     private static final long DEFAULT_CORS_MAX_AGE_SECONDS = 3600L;
     // Exact trusted vendor CSS only. Contract tests compare these with the locked Sonner and Swagger assets.
     static final String SONNER_STYLE_HASH = "sha256-CIxDM5jnsGiKqXs2v7NKCY5MzdR9gu6TtiMJrDw29AY=";
+    // Sonner connects an empty style before filling it. Later text changes are checked against their own hash.
+    static final String SONNER_BOOTSTRAP_STYLE_HASH = "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=";
     static final String SWAGGER_LOGO_STYLE_HASH = "sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w=";
     private static final RequestMatcher API_MATCHER =
             PathPatternRequestMatcher.withDefaults().matcher("/api/**");
@@ -323,7 +325,8 @@ public class SecurityConfig {
         return "default-src 'self'; "
                 + "script-src 'self'; "
                 + "style-src 'self' 'nonce-" + CspNonce.getOrCreate(request) + "' '"
-                + SONNER_STYLE_HASH + "' '" + SWAGGER_LOGO_STYLE_HASH + "'; "
+                + SONNER_STYLE_HASH + "' '" + SONNER_BOOTSTRAP_STYLE_HASH + "' '"
+                + SWAGGER_LOGO_STYLE_HASH + "'; "
                 + "img-src 'self' data:; "
                 + "font-src 'self'; "
                 + "connect-src 'self'; "

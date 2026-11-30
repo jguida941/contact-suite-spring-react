@@ -4,6 +4,10 @@ import { expect, test, type Page } from '@playwright/test';
 interface Violation {
   directive: string;
   blockedURI: string;
+  sourceFile: string;
+  lineNumber: number;
+  columnNumber: number;
+  sample: string;
 }
 
 async function observeCsp(page: Page): Promise<Violation[]> {
@@ -14,9 +18,16 @@ async function observeCsp(page: Page): Promise<Violation[]> {
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (event) => {
       const observer = window as unknown as {
-        recordCspViolation: (value: { directive: string; blockedURI: string }) => Promise<void>;
+        recordCspViolation: (value: Violation) => Promise<void>;
       };
-      void observer.recordCspViolation({ directive: event.effectiveDirective, blockedURI: event.blockedURI });
+      void observer.recordCspViolation({
+        directive: event.effectiveDirective,
+        blockedURI: event.blockedURI,
+        sourceFile: event.sourceFile,
+        lineNumber: event.lineNumber,
+        columnNumber: event.columnNumber,
+        sample: event.sample,
+      });
     });
   });
   return violations;
@@ -109,6 +120,27 @@ test('untrusted inline style and script content remains blocked', async ({ page 
   await expect(page.getByRole('form', { name: 'Sign in form' })).toBeVisible();
   await expectNoViolations(page, violations);
 
+  // Sonner briefly inserts an empty style before filling its allowlisted CSS.
+  // Authorizing the empty content must not authorize arbitrary later content.
+  await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.id = 'csp-empty-then-filled-probe';
+    document.body.appendChild(probe);
+    const style = document.createElement('style');
+    style.id = 'csp-empty-style-probe';
+    document.head.appendChild(style);
+  });
+  await expectNoViolations(page, violations);
+  await page.locator('#csp-empty-style-probe').evaluate((element) => {
+    element.textContent = '#csp-empty-then-filled-probe { --csp-after-empty: blocked; }';
+  });
+  await expect.poll(() => violations).toEqual([
+    expect.objectContaining({ directive: 'style-src-elem', blockedURI: 'inline' }),
+  ]);
+  expect(await page.locator('#csp-empty-then-filled-probe').evaluate(
+    (element) => getComputedStyle(element).getPropertyValue('--csp-after-empty'),
+  )).toBe('');
+
   await page.evaluate(() => {
     const probe = document.createElement('div');
     probe.id = 'csp-inline-style-probe';
@@ -128,4 +160,11 @@ test('untrusted inline style and script content remains blocked', async ({ page 
   )).toBe('');
   expect(await page.evaluate(() => (window as unknown as { cspUntrustedScriptExecuted?: boolean })
     .cspUntrustedScriptExecuted)).toBeUndefined();
+  await expect.poll(() => violations, {
+    message: 'only the three deliberate untrusted probes may violate the policy',
+  }).toEqual([
+    expect.objectContaining({ directive: 'style-src-elem', blockedURI: 'inline' }),
+    expect.objectContaining({ directive: 'style-src-elem', blockedURI: 'inline' }),
+    expect.objectContaining({ directive: 'script-src-elem', blockedURI: 'inline' }),
+  ]);
 });

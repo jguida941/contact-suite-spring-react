@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Configure before creating schemas: even a caught code-generation probe emits a CSP violation.
+z.config({ jitless: true });
+
 /**
  * Validation constants matching backend Validation.java
  * @see src/main/java/contactapp/domain/Validation.java

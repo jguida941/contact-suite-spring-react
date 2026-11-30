@@ -153,6 +153,18 @@ jobs:
               output.write(summary)
           PY
 
+      - name: Upload packaged CSP browser evidence
+        # Make browser diagnostics available while the independent scan runs.
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: csp-browser-report
+          path: |
+            ui/contact-app/playwright-csp-report/
+            ui/contact-app/test-results/csp/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: ZAP Baseline Scan
         # Preserve independent scanner evidence if browser validation fails.
         if: ${{ !cancelled() && steps.start.outcome == 'success' }}
@@ -165,17 +177,6 @@ jobs:
           fail_action: true
           allow_issue_writing: false
           artifact_name: 'zap-baseline-internal'
-
-      - name: Upload packaged CSP browser evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: csp-browser-report
-          path: |
-            ui/contact-app/playwright-csp-report/
-            ui/contact-app/test-results/csp/
-          if-no-files-found: warn
-          retention-days: 7
 
       - name: Upload ZAP Report
         uses: actions/upload-artifact@v6

@@ -102,7 +102,8 @@ class SpaSecurityHeadersIT extends PostgresTestSupport {
         assertThat(nonce.find()).as("exactly one nonce metadata element").isFalse();
         assertThat(response.headers().allValues("content-security-policy")).hasSize(1);
         assertThat(response.headers().firstValue("content-security-policy").orElse(""))
-                .contains("'nonce-" + value + "'", SecurityConfig.SONNER_STYLE_HASH)
+                .contains("'nonce-" + value + "'", SecurityConfig.SONNER_STYLE_HASH,
+                        SecurityConfig.SONNER_BOOTSTRAP_STYLE_HASH)
                 .doesNotContain("'unsafe-inline'", "'unsafe-eval'");
         assertThat(response.body()).doesNotContain("http-equiv=\"Content-Security-Policy\"");
         assertThat(response.headers().firstValue("cache-control").orElse("")).contains("no-store");

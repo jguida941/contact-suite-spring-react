@@ -55,6 +55,8 @@ class ZapTests(unittest.TestCase):
         self.assertLess(job["steps"].index(steps["start"]), job["steps"].index(browser))
         self.assertLess(job["steps"].index(browser), job["steps"].index(scan))
         artifact = next(step for step in job["steps"] if step.get("with", {}).get("name") == "csp-browser-report")
+        self.assertLess(job["steps"].index(browser), job["steps"].index(artifact))
+        self.assertLess(job["steps"].index(artifact), job["steps"].index(scan))
         self.assertEqual("always()", artifact["if"])
         self.assertEqual(7, artifact["with"]["retention-days"])
         self.assertIn("ui/contact-app/test-results/csp/", artifact["with"]["path"])
