@@ -321,3 +321,25 @@ body::after {
   background: rgba(56, 189, 248, 0.15);
   border-color: rgba(56, 189, 248, 0.8);
 }
+
+.scope-note, .check-list {
+  margin: 1.5rem 0;
+  padding: 1.2rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  background: rgba(5, 9, 25, 0.9);
+}
+
+.check-status {
+  font-size: 0.85rem;
+  color: #cbd5f5;
+}
+
+.check-status.passed { color: #6ee7b7; }
+.check-status.failed, .check-status.error { color: #fca5a5; }
+.check-status.skipped, .check-status.cancelled { color: #fcd34d; }
+
+@media (max-width: 680px) {
+  .header { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

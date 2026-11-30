@@ -11,7 +11,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.1</version>
+        <version>4.0.10</version>
         <relativePath/>
     </parent>
 
@@ -24,24 +24,39 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>17</java.version>
-        <!--
-            Override JUnit version from Spring Boot parent if needed.
-            Spring Boot 3.4 uses JUnit 5.10.x by default, which matches our needs.
-        -->
-        <junit.jupiter.version>5.10.3</junit.jupiter.version>
+        <!-- Keep framework/security/JSON/test libraries aligned by the Boot BOM. -->
+        <!-- Boot 4.0.10 still manages Tomcat 11.0.27; 11.0.29 fixes later advisories. -->
+        <tomcat.version>11.0.29</tomcat.version>
+        <!-- November 23 advisories affect the BOM's PostgreSQL 42.7.14. -->
+        <postgresql.version>42.7.15</postgresql.version>
+        <!-- Patch updates published after the Boot BOM (2026-11-24). -->
+        <jackson-2-bom.version>2.21.9</jackson-2-bom.version>
+        <jackson-bom.version>3.1.9</jackson-bom.version>
+        <swagger-ui.version>5.36.0</swagger-ui.version>
         <surefire.version>3.5.4</surefire.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
         <spotbugs.maven.plugin.version>4.9.8.1</spotbugs.maven.plugin.version>
         <jacoco.version>0.8.14</jacoco.version>
-        <dependency.check.version>12.1.9</dependency.check.version>
+        <dependency.check.version>13.0.0</dependency.check.version>
         <dependency.check.skip>false</dependency.check.skip>
         <nvdApiDelay>8000</nvdApiDelay>
         <pitest.version>1.22.0</pitest.version>
         <pit.skip>false</pit.skip>
         <spotbugs.skip>false</spotbugs.skip>
-        <!-- Integration tests require Docker/Testcontainers; skip locally by default -->
+        <!-- Integration tests require an explicit PostgreSQL service; skip locally by default -->
         <skipITs>true</skipITs>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Upgrade the bundled DOMPurify too; the UI is not covered by npm audit. -->
+            <dependency>
+                <groupId>org.webjars</groupId>
+                <artifactId>swagger-ui</artifactId>
+                <version>${swagger-ui.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!--
@@ -190,7 +205,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.0.0</version>
+            <version>3.0.3</version>
         </dependency>
 
         <!--
@@ -280,24 +295,8 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Testcontainers + Spring Boot integration for Postgres-backed tests -->
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
-            <version>1.21.4</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>1.21.4</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
-        </dependency>
+        <!-- PostgreSQL integration tests use an explicit external database service.
+             No Docker transport library is packaged in the test dependency graph. -->
     </dependencies>
 
     <build>
@@ -375,7 +374,8 @@
                     <execution>
                         <phase>verify</phase>
                         <goals>
-                            <goal>spotbugs</goal>
+                            <!-- check invokes spotbugs first, preserving the XML/HTML reports. -->
+                            <goal>check</goal>
                         </goals>
                     </execution>
                 </executions>
@@ -385,7 +385,7 @@
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>${jacoco.version}</version>
                 <configuration>
-                    <!-- Allow profiles (e.g., skip-testcontainers) to disable JaCoCo gates via jacoco.skip -->
+                    <!-- Allow profiles (including the legacy-named skip-testcontainers) to set jacoco.skip -->
                     <skip>${jacoco.skip}</skip>
                 </configuration>
                 <executions>
@@ -421,8 +421,8 @@
                                 </rule>
                             </rules>
                             <excludes>
-                                <!-- Exclude container-only support classes from coverage checks (reduces noise on skip-testcontainers runs) -->
-                                <exclude>contactapp/support/PostgresContainerSupport*.class</exclude>
+                                <!-- Exclude database test support classes from coverage checks -->
+                                <exclude>contactapp/support/PostgresTestSupport*.class</exclude>
                             </excludes>
                         </configuration>
                     </execution>
@@ -442,14 +442,14 @@
                 </executions>
                 <configuration>
                     <failBuildOnCVSS>7.0</failBuildOnCVSS>
-                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
                     <nvdApiDelay>${nvdApiDelay}</nvdApiDelay>
                     <dataDirectory>${project.basedir}/.owasp-cache</dataDirectory>
-                    <nvdValidForHours>168</nvdValidForHours>
+                    <nvdValidForHours>4</nvdValidForHours>
                     <suppressionFiles>
                         <suppressionFile>config/owasp-suppressions.xml</suppressionFile>
                     </suppressionFiles>
-                    <failOnError>false</failOnError>
+                    <failOnError>true</failOnError>
                     <skip>${dependency.check.skip}</skip>
                     <skipTestScope>false</skipTestScope>
                     <formats>HTML,JSON</formats>
@@ -511,7 +511,7 @@
                 <version>2.0.0</version>
                 <configuration>
                     <workingDirectory>ui/contact-app</workingDirectory>
-                    <nodeVersion>v22.16.0</nodeVersion>
+                    <nodeVersion>v22.23.5</nodeVersion>
                 </configuration>
                 <executions>
                     <execution>
@@ -607,7 +607,7 @@
             </properties>
         </profile>
         <!--
-            Profile to skip Testcontainers-based tests on platforms without Docker support.
+            Profile to skip PostgreSQL-backed tests when no database service is available.
             Activated by passing -DskipTestcontainersTests=true (used on Windows CI runners).
         -->
         <profile>
@@ -624,7 +624,7 @@
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <configuration>
-                            <!-- Run a reduced JaCoCo check on Windows/H2 by excluding container-only code paths -->
+                            <!-- Run a reduced JaCoCo check on Windows/H2 by excluding database-only code paths -->
                             <skip>false</skip>
                         </configuration>
                         <executions>
@@ -653,14 +653,14 @@
                                                 <limit>
                                                     <counter>INSTRUCTION</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <!-- Reduced threshold for Windows/no-Docker runs that skip integration tests -->
+                                                    <!-- Reduced threshold for Windows/H2 runs that skip PostgreSQL tests -->
                                                     <minimum>0.75</minimum>
                                                 </limit>
                                             </limits>
                                         </rule>
                                     </rules>
                                     <excludes>
-                                        <exclude>contactapp/support/PostgresContainerSupport*.class</exclude>
+                                        <exclude>contactapp/support/PostgresTestSupport*.class</exclude>
                                         <exclude>contactapp/api/**</exclude>
                                         <exclude>contactapp/config/**</exclude>
                                         <exclude>contactapp/Application*.class</exclude>
@@ -674,7 +674,7 @@
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
                             <excludes>
-                                <!-- Skip PostgresContainerSupport-based suites when Docker is unavailable -->
+                                <!-- Skip PostgresTestSupport-based suites when PostgreSQL is unavailable -->
                                 <exclude>**/ApplicationTest.java</exclude>
                                 <exclude>**/ActuatorEndpointsTest.java</exclude>
                                 <exclude>**/*ControllerTest.java</exclude>

@@ -5,39 +5,31 @@ import contactapp.persistence.entity.ContactEntity;
 import contactapp.persistence.repository.ContactRepository;
 import contactapp.security.User;
 import contactapp.security.UserRepository;
+import contactapp.support.PostgresTestSupport;
 import contactapp.support.TestUserFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Full-stack ContactService tests against a real Postgres instance (Testcontainers).
+ * Full-stack ContactService tests against the disposable PostgreSQL test service.
  *
  * <p>Ensures Flyway migrations run, Spring Data repositories work, and DB constraints
  * behave the same as our domain validation.
  */
 @SpringBootTest
 @ActiveProfiles("integration")
-@Testcontainers
-class ContactServiceIT {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+class ContactServiceIT extends PostgresTestSupport {
 
     @Autowired
     private ContactService contactService;

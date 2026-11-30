@@ -3,6 +3,7 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { getCspNonce } from '@/lib/csp';
 
 const Select = SelectPrimitive.Root;
 
@@ -83,6 +84,7 @@ const SelectContent = React.forwardRef<
     >
       <SelectScrollUpButton />
       <SelectPrimitive.Viewport
+        nonce={getCspNonce()}
         className={cn(
           'p-1',
           position === 'popper' &&

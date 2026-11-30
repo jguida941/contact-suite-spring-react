@@ -33,7 +33,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
-import contactapp.support.PostgresContainerSupport;
+import contactapp.support.PostgresTestSupport;
 
 /**
  * Integration tests focused on {@link contactapp.security.SecurityConfig}.
@@ -45,7 +45,7 @@ import contactapp.support.PostgresContainerSupport;
 @SpringBootTest(properties = "cors.allowed-origins=https://app.example.com,https://admin.example.com")
 @AutoConfigureMockMvc
 @ActiveProfiles("integration")
-class SecurityConfigIntegrationTest extends PostgresContainerSupport {
+class SecurityConfigIntegrationTest extends PostgresTestSupport {
 
     @Autowired
     private FilterChainProxy filterChainProxy;
@@ -322,5 +322,17 @@ class SecurityConfigIntegrationTest extends PostgresContainerSupport {
     void apiDocsEndpoints_arePubliclyAccessible() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk());
+    }
+
+    /**
+     * The patched WebJar and springdoc resource locator must agree on the version.
+     */
+    @Test
+    void swaggerUiAssets_areServedAfterDependencyUpdates() throws Exception {
+        final String bundle = mockMvc.perform(get("/swagger-ui/swagger-ui-bundle.js"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(bundle).contains("DOMPurify");
     }
 }

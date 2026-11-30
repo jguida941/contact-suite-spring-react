@@ -19,11 +19,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
- * Tests {@link RequestLoggingFilter} so the request/response logging behavior
- * (and {@link org.springframework.web.util.ContentCachingResponseWrapper#copyBodyToResponse()}) stays
- * mutation-proof. Without these assertions, PIT previously reported that calls
- * to {@code logRequest}, {@code logResponse}, and {@code copyBodyToResponse}
- * could be removed without failing tests.
+ * Tests metadata logging, redaction, and response ownership in {@link RequestLoggingFilter}.
  */
 class RequestLoggingFilterTest {
 
@@ -48,6 +44,21 @@ class RequestLoggingFilterTest {
         assertThat(appender.list)
                 .anyMatch(event -> event.getFormattedMessage().contains("HTTP Request"))
                 .anyMatch(event -> event.getFormattedMessage().contains("HTTP Response"));
+    }
+
+    @Test
+    void doFilterInternal_doesNotDelayAResponseCommit() throws ServletException, IOException {
+        final RequestLoggingFilter filter = new RequestLoggingFilter(true);
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/login");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilterInternal(request, response, (downstreamRequest, downstreamResponse) -> {
+            downstreamResponse.getWriter().write("streamed-body");
+            downstreamResponse.flushBuffer();
+
+            assertThat(response.isCommitted()).isTrue();
+            assertThat(response.getContentAsString()).isEqualTo("streamed-body");
+        });
     }
 
     /**
@@ -263,8 +274,7 @@ class RequestLoggingFilterTest {
     }
 
     /**
-     * Simple filter chain that writes a body so we can verify the caching wrapper
-     * copies the buffered content back to the real response.
+     * Simple filter chain that verifies metadata logging preserves the response body.
      */
     private static final class EchoResponseChain implements FilterChain {
         @Override

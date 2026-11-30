@@ -50,6 +50,7 @@ src/main/resources/static/
 # Test output artifacts
 ui/contact-app/test-results/
 ui/contact-app/playwright-report/
+ui/contact-app/playwright-csp-report/
 ui/contact-app/coverage/
 
 # Python cache

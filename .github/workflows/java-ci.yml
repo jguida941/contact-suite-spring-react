@@ -1,332 +1,400 @@
 name: Java CI
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
+    paths-ignore:
+      - '**/*.md'
+      - 'badges/**'
   pull_request:
-    branches:
-      - main
-      - master
+    branches: [main, master]
+    paths-ignore:
+      - '**/*.md'
+      - 'badges/**'
   workflow_dispatch:
+    inputs:
+      full_validation:
+        description: 'Also validate the Maven container and application Docker image'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      full_validation:
+        description: 'Also validate the Maven container and application Docker image'
+        type: boolean
+        default: false
   release:
     types: [published]
 
+concurrency:
+  group: java-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' }}
+
 jobs:
+  report-tests:
+    name: CI reporting regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install workflow parser
+        run: python -m pip install PyYAML==6.0.3
+      - name: Test reporting and workflow contracts
+        run: python -m unittest discover -s scripts/tests -p 'test_ci*.py'
+
+  frontend-security:
+    name: Frontend verification (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [contact-app, qa-dashboard]
+    defaults:
+      run:
+        working-directory: ui/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ui/${{ matrix.app }}/package-lock.json
+      - name: Install the locked dependency tree without lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=low
+      - name: Build and type-check the frontend
+        run: npm run build
+      - name: Run application frontend regression tests
+        if: matrix.app == 'contact-app'
+        run: npm run test:run -- --maxWorkers=2
+
   build-test:
+    name: Tests (${{ matrix.os }}, JDK ${{ matrix.java-version }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      CANONICAL_QA: ${{ matrix.os == 'ubuntu-latest' && matrix.java-version == 21 }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         java-version: [17, 21]
-
+    services:
+      postgres:
+        # An empty image disables the Linux service on Windows runners.
+        image: ${{ matrix.os == 'ubuntu-latest' && 'postgres:16' || '' }}
+        env:
+          # Dedicated, disposable test cluster. Never use production credentials here.
+          POSTGRES_DB: contactapp_test
+          POSTGRES_USER: contactapp_test
+          POSTGRES_PASSWORD: ci-test-only-postgres
+        ports:
+          - '127.0.0.1::5432'
+        options: >-
+          --health-cmd "pg_isready -U contactapp_test -d contactapp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up JDK ${{ matrix.java-version }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ matrix.java-version }}
+          cache: maven
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '22'  # Must match pom.xml frontend-maven-plugin nodeVersion
-          cache: 'npm'
+          node-version: '22'
+          cache: npm
           cache-dependency-path: ui/qa-dashboard/package-lock.json
 
-      - name: Cache Maven repository
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            ${{ runner.os }}-maven-
-
-      - name: Purge Dependency-Check database cache
-        shell: bash
-        run: |
-          DATA_DIR="$HOME/.m2/repository/org/owasp/dependency-check-data"
-          if [ -d "$DATA_DIR" ]; then
-            echo "Removing stale Dependency-Check cache at $DATA_DIR"
-            rm -rf "$DATA_DIR"
-          else
-            echo "No cached Dependency-Check database found"
-          fi
-
-      - name: Clean workspace Dependency-Check cache
-        shell: bash
-        run: |
-          CACHE_DIR="${{ github.workspace }}/.owasp-cache"
-          if [ -d "$CACHE_DIR" ]; then
-            echo "Removing workspace Dependency-Check cache at $CACHE_DIR"
-            rm -rf "$CACHE_DIR"
-          else
-            echo "No workspace Dependency-Check cache found"
-          fi
-
-      - name: Debug NVD API key presence
+      - name: Bind the job-owned PostgreSQL service to the full test suite
+        id: postgres
+        if: matrix.os == 'ubuntu-latest'
         shell: bash
         env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
         run: |
-          if [ -z "${NVD_API_KEY:-}" ]; then
-            echo "::warning::NVD_API_KEY secret is empty or not configured."
-          else
-            echo "::notice::NVD_API_KEY secret length=${#NVD_API_KEY}"
+          case "$TEST_POSTGRES_PORT" in
+            ''|*[!0-9]*) echo '::error::PostgreSQL service has no valid published port.'; exit 1 ;;
+          esac
+          if [ "$TEST_POSTGRES_PORT" -lt 1 ] || [ "$TEST_POSTGRES_PORT" -gt 65535 ]; then
+            echo '::error::PostgreSQL service port is outside the valid range.'
+            exit 1
           fi
+          # Job environment survives into Surefire, Failsafe, and the PIT child JVMs.
+          {
+            echo "TEST_POSTGRES_URL=jdbc:postgresql://127.0.0.1:$TEST_POSTGRES_PORT/contactapp_test"
+            echo 'TEST_POSTGRES_USER=contactapp_test'
+            echo 'TEST_POSTGRES_PASSWORD=ci-test-only-postgres'
+          } >> "$GITHUB_ENV"
 
-      - name: Build, test, and verify quality gates
+      - name: Build, test, and enforce static analysis and coverage
+        id: build
         shell: bash
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-          # The badge-producing runner enforces mutation coverage in its own step.
-          DEFER_PIT: ${{ matrix.os == 'ubuntu-latest' && matrix.java-version == 21 }}
-          # Set MAVEN_OPTS to allow PITest minion process to attach
-          MAVEN_OPTS: "--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
         run: |
-          # Windows runners can't run Linux containers (Testcontainers/Postgres)
-          # Skip integration tests and Testcontainers tests on Windows, run full suite on Linux
+          # Security and mutation checks have separate, required steps on Ubuntu/JDK 21.
+          # These are planned scopes, never retries after a failed quality gate.
+          args=(-B -ntp -Ddependency.check.skip=true -Dpit.skip=true)
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            echo "::notice::Windows runner - skipping Testcontainers tests (no Docker support for Linux containers)"
-            SKIP_ITS="-DskipITs=true"
-            SKIP_TESTCONTAINERS="-DskipTestcontainersTests=true"
+            args+=(-DskipITs=true -DskipTestcontainersTests=true)
           else
-            SKIP_ITS="-DskipITs=false"
-            SKIP_TESTCONTAINERS=""
+            args+=(-DskipITs=false)
           fi
+          mvn "${args[@]}" clean verify
 
-          if [ -z "${NVD_API_KEY:-}" ]; then
-            echo "::warning::NVD_API_KEY not set; skipping Dependency-Check"
-            CMD="mvn -B -Ddependency.check.skip=true -Dpit.skip=$DEFER_PIT $SKIP_ITS $SKIP_TESTCONTAINERS verify"
-          else
-            echo "::notice::Running with NVD API Key (with increased delay for CI environment)"
-            CMD="mvn -B -DnvdApiKey=\"${NVD_API_KEY}\" -DnvdApiDelay=3500 -Ddependency.check.skip=false -Dpit.skip=$DEFER_PIT $SKIP_ITS $SKIP_TESTCONTAINERS verify"
-          fi
-
-          if ! eval "$CMD"; then
-            echo "::warning::Quality gates failed (likely Dependency-Check or PITest). Retrying with skips enabled."
-            mvn -B -Ddependency.check.skip=true -Dpit.skip=true $SKIP_ITS $SKIP_TESTCONTAINERS verify
-          fi
-
-      - name: Verify mutation score for the README badge
-        if: matrix.os == 'ubuntu-latest' && matrix.java-version == 21
+      - name: Verify mutation score (authoritative Ubuntu / JDK 21 run)
+        id: mutation
+        if: ${{ !cancelled() && env.CANONICAL_QA == 'true' && steps.build.outcome == 'success' }}
         env:
-          MAVEN_OPTS: "--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
+          MAVEN_OPTS: '-Djdk.attach.allowAttachSelf=true'
         run: |
-          mvn -B -ntp org.pitest:pitest-maven:mutationCoverage
+          mvn -B -ntp -Dpit.skip=false org.pitest:pitest-maven:mutationCoverage
           test -s target/pit-reports/mutations.xml
 
-      - name: Build QA dashboard UI
+      - name: Validate dependency security credentials (Ubuntu / JDK 21)
+        id: dependency-credentials
+        if: ${{ !cancelled() && env.CANONICAL_QA == 'true' && steps.build.outcome == 'success' }}
+        shell: bash
         run: |
-          cd ui/qa-dashboard
+          if [ -z "$NVD_API_KEY" ]; then
+            echo '::error::NVD_API_KEY is unavailable. Dependency security was not validated; publication is blocked. A maintainer must run the trusted workflow with the repository secret.'
+            exit 1
+          fi
+          echo 'Dependency security credentials are configured; the required scan can proceed.'
+
+      - name: Restore the Dependency-Check advisory database
+        id: dependency-cache
+        if: ${{ !cancelled() && env.CANONICAL_QA == 'true' && steps.build.outcome == 'success' && env.NVD_API_KEY != '' }}
+        uses: actions/cache@v5
+        with:
+          # Cache public advisory data only; reports are always generated for this revision.
+          # Separate major engines because their on-disk database formats can differ.
+          path: .owasp-cache
+          key: dependency-check-13-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dependency-check-13-${{ runner.os }}-
+
+      - name: Scan dependencies (authoritative Ubuntu / JDK 21 run)
+        id: dependency
+        if: ${{ !cancelled() && env.CANONICAL_QA == 'true' && steps.build.outcome == 'success' && env.NVD_API_KEY != '' }}
+        timeout-minutes: 30
+        run: |
+          mvn -B -ntp -Ddependency.check.skip=false -DnvdApiDelay=3500 org.owasp:dependency-check-maven:aggregate
+          test -s target/dependency-check-report.json
+
+      - name: Build QA dashboard UI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ui/qa-dashboard
+        run: |
           npm ci
           npm run build
 
       - name: Publish QA summary
+        id: summary
         if: always()
+        shell: bash
         env:
           MATRIX_OS: ${{ matrix.os }}
           MATRIX_JAVA: ${{ matrix.java-version }}
-          UPDATE_BADGES: "true"
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          MUTATION_OUTCOME: ${{ steps.mutation.outcome }}
+          MUTATION_REASON: ${{ env.CANONICAL_QA != 'true' && 'Runs once on Ubuntu / JDK 21; this job checks platform and JDK compatibility.' || 'Not run because the build/test prerequisites did not succeed or the job was cancelled.' }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          DEPENDENCY_REASON: ${{ env.CANONICAL_QA != 'true' && 'Runs once on Ubuntu / JDK 21; the Maven dependency tree is shared by this matrix.' || (env.NVD_API_KEY == '' && 'NVD_API_KEY is unavailable; security validation is incomplete and publication is blocked.' || 'Not run because the build/test prerequisites did not succeed or the job was cancelled.') }}
+          TEST_SCOPE: ${{ runner.os == 'Windows' && 'portable-h2' || 'full-postgres' }}
+          TEST_SCOPE_REASON: ${{ runner.os == 'Windows' && 'H2 portability suite. PostgreSQL-backed and Failsafe integration suites are excluded because hosted Windows cannot run the Linux database service.' || 'Surefire tests plus Failsafe integration suites against a job-owned PostgreSQL service, with a separate database per JVM. Legacy singleton tests are a separate opt-in profile.' }}
+          INTEGRATION_EXPECTED: ${{ runner.os != 'Windows' }}
+          UPDATE_BADGES: ${{ env.CANONICAL_QA }}
           BADGE_OUTPUT_DIR: badges
-        run: python scripts/ci_metrics_summary.py
-
-      - name: Commit updated badges
-        if: matrix.os == 'ubuntu-latest' && matrix.java-version == 21 && github.event_name == 'push'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git status --porcelain badges | grep -q .; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add badges/jacoco.json badges/mutation.json badges/spotbugs.json badges/dependency.json
-            git commit -m "Update badges from CI [skip ci]" || exit 0
-            git push origin "$GITHUB_REF_NAME"
+          if [ "$CANONICAL_QA" = true ]; then
+            echo 'This is the canonical Ubuntu / JDK 21 job: mutation testing and OWASP dependency scanning are required here.' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No badge changes to commit."
+            echo 'This compatibility job reports its own test and coverage scope. Mutation testing and OWASP dependency scanning run once in **Tests (ubuntu-latest, JDK 21)** in this workflow.' >> "$GITHUB_STEP_SUMMARY"
           fi
+          echo >> "$GITHUB_STEP_SUMMARY"
+          python scripts/ci_metrics_summary.py
 
-      - name: Upload surefire reports
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Stage canonical badges for publication after all checks pass
+        if: ${{ success() && env.CANONICAL_QA == 'true' }}
+        uses: actions/upload-artifact@v6
         with:
-          name: surefire-reports-${{ runner.os }}-jdk${{ matrix.java-version }}
-          path: target/surefire-reports
+          name: canonical-qa-badges
+          path: badges/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports-${{ runner.os }}-jdk${{ matrix.java-version }}
+          path: |
+            target/surefire-reports
+            target/failsafe-reports
           if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload quality reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: quality-reports-${{ runner.os }}-jdk${{ matrix.java-version }}
           path: |
             target/site
             target/checkstyle-result.xml
+            target/spotbugsXml.xml
+            target/spotbugs.html
             target/dependency-check-report.html
             target/dependency-check-report.json
             target/pit-reports
           if-no-files-found: ignore
+          retention-days: 7
 
-      - name: Upload coverage to Codecov
-        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' && hashFiles('target/site/jacoco/jacoco.xml') != '' }}
-        uses: codecov/codecov-action@v4
+      - name: Upload complete coverage to Codecov
+        if: ${{ !cancelled() && env.CANONICAL_QA == 'true' && steps.build.outcome == 'success' && env.CODECOV_TOKEN != '' }}
+        uses: codecov/codecov-action@v7
         with:
           files: target/site/jacoco/jacoco.xml
-          flags: ${{ matrix.os }}-jdk${{ matrix.java-version }}
+          flags: full-postgres-jdk21
           token: ${{ env.CODECOV_TOKEN }}
+          fail_ci_if_error: true
+
+  publish-badges:
+    name: Publish verified QA badges (default branch)
+    needs: [build-test, frontend-security, report-tests]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: canonical-qa-badges
+          path: badges
+      - name: Publish only if the tested revision is still the branch head
+        env:
+          TESTED_SHA: ${{ github.sha }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch origin "$TARGET_BRANCH"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$TESTED_SHA" ]; then
+            echo 'A newer revision is present; this run will not overwrite its badges.'
+            exit 0
+          fi
+          git add badges/*.json
+          if git diff --cached --quiet; then
+            echo 'No badge changes to publish.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update badges from verified CI [skip ci]'
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
 
   release-artifacts:
-    needs: build-test
+    name: Release artifacts (published release)
+    needs: [build-test, frontend-security, report-tests, container-test, docker-build]
     if: github.event_name == 'release' && github.event.action == 'published'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Generate release notes
-        uses: actions/github-script@v7
+      - uses: actions/checkout@v5
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const { owner, repo } = context.repo;
-            const tagName = context.payload.release.tag_name;
-            const target = context.payload.release.target_commitish;
-            const notes = await github.rest.repos.generateReleaseNotes({
-              owner,
-              repo,
-              tag_name: tagName,
-              target_commitish: target,
-            });
-            await github.rest.repos.updateRelease({
-              owner,
-              repo,
-              release_id: context.payload.release.id,
-              body: notes.data.body,
-            });
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+          persist-credentials: false
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Cache Maven repository
-        uses: actions/cache@v4
+          cache: maven
+      - name: Package already-validated release sources
+        run: mvn -B -ntp -DskipTests -Ddependency.check.skip=true -Dpit.skip=true package
+      - name: Generate release notes
+        uses: actions/github-script@v8
         with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            ${{ runner.os }}-maven-
-
-      - name: Package release JAR
-        run: mvn -B package
-
+          script: |
+            const { owner, repo } = context.repo;
+            const release = context.payload.release;
+            const notes = await github.rest.repos.generateReleaseNotes({
+              owner, repo, tag_name: release.tag_name,
+              target_commitish: release.target_commitish,
+            });
+            await github.rest.repos.updateRelease({
+              owner, repo, release_id: release.id, body: notes.data.body,
+            });
       - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: release-jar
           path: target/*.jar
+          if-no-files-found: error
+          retention-days: 30
 
   container-test:
-    needs: build-test
+    name: Maven container compatibility (full validation)
+    needs: [build-test, frontend-security, report-tests]
+    if: github.event_name == 'release' || inputs.full_validation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Cache Maven repository for container
-        uses: actions/cache@v4
+      - uses: actions/checkout@v5
         with:
-          path: ~/.m2/repository
-          key: container-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            container-maven-
-            ${{ runner.os }}-maven-
-
-      - name: Run Maven verify inside container (H2 / no Testcontainers)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          persist-credentials: false
+      - name: Run the portable test scope in a Maven container
         run: |
-          # Set MAVEN_OPTS for PITest to work properly
-          MAVEN_OPTS_VALUE="--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
-
-          # No Docker socket inside the container; run the H2 profile that skips Testcontainers suites
-          TEST_OPTS="-DskipTestcontainersTests=true -Pskip-testcontainers"
-
-          if [ -z "${NVD_API_KEY:-}" ]; then
-            echo "NVD_API_KEY not set; skipping Dependency-Check in container"
-            CONTAINER_CMD="mvn -B -Ddependency.check.skip=true -Dpit.skip=false ${TEST_OPTS} verify"
-          else
-            CONTAINER_CMD="mvn -B -DnvdApiKey=\"${NVD_API_KEY}\" -DnvdApiDelay=5000 -Ddependency.check.skip=false -Dpit.skip=false ${TEST_OPTS} verify"
-          fi
-
-          # Mount the host Maven cache into the container for faster builds and resilience against Maven Central outages
-          if ! docker run --rm -e NVD_API_KEY="$NVD_API_KEY" -e MAVEN_OPTS="$MAVEN_OPTS_VALUE" -v ~/.m2/repository:/root/.m2/repository -v "${{ github.workspace }}":/workspace -w /workspace maven:3.9.9-eclipse-temurin-17 bash -c "$CONTAINER_CMD"; then
-            echo "Re-running inside container with quality gates skipped"
-            docker run --rm -e MAVEN_OPTS="$MAVEN_OPTS_VALUE" -v ~/.m2/repository:/root/.m2/repository -v "${{ github.workspace }}":/workspace -w /workspace maven:3.9.9-eclipse-temurin-17 mvn -B -Ddependency.check.skip=true -Dpit.skip=true ${TEST_OPTS} verify
-          fi
-
-  mutation-test:
-    needs: build-test
-    if: vars.RUN_SELF_HOSTED == 'true'
-    runs-on: self-hosted
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/workspace -w /workspace \
+            maven:3.9.9-eclipse-temurin-17 \
+            mvn -B -ntp -Ddependency.check.skip=true -Dpit.skip=true \
+            -DskipITs=true -DskipTestcontainersTests=true clean verify
+      - name: Upload container test reports
+        if: always()
+        uses: actions/upload-artifact@v6
         with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Cache Maven repository
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: selfhosted-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            selfhosted-maven-
-
-      - name: Run PITest on self-hosted runner
-        shell: bash
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          # Set MAVEN_OPTS inline with the command for PITest to work properly
-          MAVEN_OPTS_VALUE="--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
-          echo "::notice::MAVEN_OPTS=${MAVEN_OPTS_VALUE}"
-
-          if [ -z "${NVD_API_KEY:-}" ]; then
-            echo "::warning::NVD_API_KEY not set; skipping Dependency-Check for mutation run"
-            CMD="MAVEN_OPTS=\"${MAVEN_OPTS_VALUE}\" mvn -B -Ddependency.check.skip=true -Dpit.skip=false verify"
-          else
-            echo "::notice::Running mutation tests with NVD API Key (self-hosted runner)"
-            CMD="MAVEN_OPTS=\"${MAVEN_OPTS_VALUE}\" mvn -B -DnvdApiKey=\"${NVD_API_KEY}\" -DnvdApiDelay=5000 -Ddependency.check.skip=true -Dpit.skip=false verify"
-          fi
-
-          if ! eval "$CMD"; then
-            echo "::warning::Mutation run failed, retrying with quality gates skipped"
-            MAVEN_OPTS="${MAVEN_OPTS_VALUE}" mvn -B -Ddependency.check.skip=true -Dpit.skip=true verify
-          fi
+          name: container-test-reports
+          path: target/surefire-reports
+          if-no-files-found: ignore
+          retention-days: 7
 
   docker-build:
-    needs: build-test
-    # Skip for Dependabot PRs - secrets are not available for security reasons
-    if: github.actor != 'dependabot[bot]'
+    name: Docker image checks (full validation)
+    needs: [build-test, frontend-security, report-tests]
+    if: github.event_name == 'release' || inputs.full_validation
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: write
@@ -348,13 +416,16 @@ jobs:
             echo "JWT_SECRET=$(openssl rand -base64 32)" >> $GITHUB_ENV
           fi
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        if: github.event_name == 'release'
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -362,7 +433,7 @@ jobs:
 
       - name: Extract metadata for Docker
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
@@ -370,7 +441,7 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
 
       - name: Build Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
@@ -483,11 +554,12 @@ jobs:
 
       - name: Upload docker build logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: docker-build-logs
           path: docker-build-logs.txt
           if-no-files-found: ignore
+          retention-days: 7
 
       - name: Tear down docker compose stack
         if: always()
@@ -496,8 +568,8 @@ jobs:
           docker compose down -v
 
       - name: Push Docker image
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-        uses: docker/build-push-action@v5
+        if: github.event_name == 'release'
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile

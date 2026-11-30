@@ -19,7 +19,7 @@ import static contactapp.domain.Validation.MIN_PASSWORD_LENGTH;
  *
  * <h2>Field Constraints</h2>
  * <ul>
- *   <li>username: required, 1-50 characters</li>
+ *   <li>username: required, 1-50 characters, no NUL characters (PostgreSQL text constraint)</li>
  *   <li>email: required, 1-100 characters, valid email format</li>
  *   <li>password: required, 8-255 characters, must contain uppercase, lowercase, and digit</li>
  * </ul>
@@ -34,6 +34,7 @@ public record RegisterRequest(
         @Schema(description = "Desired username", example = "johndoe")
         @NotBlank(message = "Username must not be null or blank")
         @Size(min = 1, max = MAX_USERNAME_LENGTH, message = "Username length must be between {min} and {max}")
+        @Pattern(regexp = "^[^\\x00]*$", message = "Username must not contain null characters")
         String username,
 
         @Schema(description = "Email address", example = "john.doe@example.com")

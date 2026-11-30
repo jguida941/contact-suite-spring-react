@@ -12,12 +12,16 @@ import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.catalina.connector.Request;
 import org.apache.catalina.connector.Response;
+import org.apache.coyote.ActionCode;
+import org.apache.coyote.ActionHook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Unit tests for {@link JsonErrorReportValve}.
@@ -31,6 +35,7 @@ class JsonErrorReportValveTest {
     private Request mockRequest;
     private Response mockResponse;
     private ServletOutputStream mockOutputStream;
+    private boolean ioAllowed;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -38,8 +43,17 @@ class JsonErrorReportValveTest {
         mockRequest = mock(Request.class);
         mockResponse = mock(Response.class);
         mockOutputStream = mock(ServletOutputStream.class);
+        final org.apache.coyote.Response coyoteResponse = new org.apache.coyote.Response();
+        ioAllowed = true;
 
         when(mockResponse.getOutputStream()).thenReturn(mockOutputStream);
+        when(mockResponse.setErrorReported()).thenReturn(true);
+        when(mockResponse.getCoyoteResponse()).thenReturn(coyoteResponse);
+        ReflectionTestUtils.setField(coyoteResponse, "hook", (ActionHook) (action, parameter) -> {
+            if (action == ActionCode.IS_IO_ALLOWED) {
+                ((AtomicBoolean) parameter).set(ioAllowed);
+            }
+        });
     }
 
     @Test
@@ -60,6 +74,56 @@ class JsonErrorReportValveTest {
         valve.report(mockRequest, mockResponse, null);
 
         verify(mockResponse, never()).setContentType(any());
+    }
+
+    @Test
+    void report_bufferedApplicationError_preservesTheExistingResponse() throws IOException {
+        when(mockResponse.getStatus()).thenReturn(HttpServletResponse.SC_BAD_REQUEST);
+        when(mockResponse.getContentWritten()).thenReturn(47L);
+
+        valve.report(mockRequest, mockResponse, null);
+
+        verify(mockResponse, never()).resetBuffer();
+        verify(mockResponse, never()).setErrorReported();
+        verify(mockResponse, never()).setContentType(any());
+        verify(mockOutputStream, never()).write(any(byte[].class));
+    }
+
+    @Test
+    void report_noUnreportedContainerError_preservesTheExistingResponse() throws IOException {
+        when(mockResponse.getStatus()).thenReturn(HttpServletResponse.SC_NOT_FOUND);
+        // False also covers an application-set status that never entered Tomcat's error state.
+        when(mockResponse.setErrorReported()).thenReturn(false);
+
+        valve.report(mockRequest, mockResponse, null);
+
+        verify(mockResponse, never()).resetBuffer();
+        verify(mockResponse, never()).setContentType(any());
+        verify(mockOutputStream, never()).write(any(byte[].class));
+    }
+
+    @Test
+    void report_ioIsDisallowed_doesNotTouchTheOutput() throws IOException {
+        when(mockResponse.getStatus()).thenReturn(HttpServletResponse.SC_BAD_REQUEST);
+        ioAllowed = false;
+
+        valve.report(mockRequest, mockResponse, null);
+
+        verify(mockResponse, never()).resetBuffer();
+        verify(mockResponse, never()).getOutputStream();
+        verify(mockOutputStream, never()).write(any(byte[].class));
+    }
+
+    @Test
+    void report_calledAgain_reportsTheContainerErrorOnlyOnce() throws IOException {
+        when(mockResponse.getStatus()).thenReturn(HttpServletResponse.SC_BAD_REQUEST);
+        when(mockResponse.setErrorReported()).thenReturn(true, false);
+
+        valve.report(mockRequest, mockResponse, null);
+        valve.report(mockRequest, mockResponse, null);
+
+        verify(mockResponse).resetBuffer();
+        verify(mockOutputStream).write("{\"message\":\"Bad request\"}".getBytes(StandardCharsets.UTF_8));
     }
 
     @Test

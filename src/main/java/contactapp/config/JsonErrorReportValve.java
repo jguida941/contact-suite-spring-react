@@ -4,12 +4,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.catalina.connector.Request;
 import org.apache.catalina.connector.Response;
 import org.apache.catalina.valves.ErrorReportValve;
+import org.apache.coyote.ActionCode;
 
 /**
- * Custom Tomcat valve that ensures ALL error responses return JSON.
+ * Custom Tomcat valve that renders unhandled container errors as JSON.
  *
  * <p>This valve intercepts errors at the Tomcat container level, including:
  * <ul>
@@ -38,8 +40,17 @@ public class JsonErrorReportValve extends ErrorReportValve {
 
         final int statusCode = response.getStatus();
 
-        // Don't process successful responses or already committed responses
-        if (statusCode < ERROR_STATUS_THRESHOLD || response.isCommitted()) {
+        // Preserve Tomcat's error ownership rules: application bodies and reported
+        // errors must not be reset, even while their output is still buffered.
+        if (statusCode < ERROR_STATUS_THRESHOLD || response.isCommitted()
+                || response.getContentWritten() > 0 || !response.setErrorReported()) {
+            return;
+        }
+
+        // Match ErrorReportValve's I/O guard before touching a failed connection.
+        final AtomicBoolean ioAllowed = new AtomicBoolean(false);
+        response.getCoyoteResponse().action(ActionCode.IS_IO_ALLOWED, ioAllowed);
+        if (!ioAllowed.get()) {
             return;
         }
 

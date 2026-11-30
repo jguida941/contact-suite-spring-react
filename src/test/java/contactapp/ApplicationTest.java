@@ -3,7 +3,7 @@ package contactapp;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import contactapp.support.PostgresContainerSupport;
+import contactapp.support.PostgresTestSupport;
 
 /**
  * Smoke test verifying the Spring application context loads successfully.
@@ -25,7 +25,7 @@ import contactapp.support.PostgresContainerSupport;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @ActiveProfiles("integration")
-class ApplicationTest extends PostgresContainerSupport {
+class ApplicationTest extends PostgresTestSupport {
 
     /**
      * Verifies the application context loads without throwing exceptions.

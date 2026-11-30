@@ -2,15 +2,27 @@ name: ZAP DAST Scan
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
+    paths-ignore: ['**/*.md', 'badges/**']
   pull_request:
-    branches: [master]
+    branches: [main, master]
+    paths-ignore: ['**/*.md', 'badges/**']
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   zap-baseline:
     name: ZAP Baseline Scan
-    runs-on: ubuntu-latest
+    # The locked Playwright 1.57 browser dependencies support 24.04, not the
+    # Ubuntu 26.04 image now selected by ubuntu-latest. Keep this pairing explicit.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       # CI-only test credentials - these are NOT used in production deployments.
       # Fallbacks allow the workflow to run without repository secrets configured.
@@ -37,10 +49,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -50,6 +62,7 @@ jobs:
         run: mvn package -DskipTests -q
 
       - name: Start application
+        id: start
         run: |
           JARS=(target/*.jar)
           if [ "${JARS[0]}" = "target/*.jar" ]; then
@@ -62,6 +75,7 @@ jobs:
           fi
           java -jar "${JARS[0]}" \
             --spring.profiles.active=dev \
+            --csp.relaxed=false \
             --spring.datasource.url=jdbc:postgresql://localhost:5432/${POSTGRES_DB} \
             --spring.datasource.username="${POSTGRES_USER}" \
             --spring.datasource.password="${POSTGRES_PASSWORD}" \
@@ -80,17 +94,92 @@ jobs:
             exit 1
           fi
 
+      - name: Set up Node.js 22 for packaged browser checks
+        uses: actions/setup-node@v6
+        timeout-minutes: 3
+        with:
+          node-version: '22'
+
+      - name: Install the locked Playwright Chromium browser
+        id: browser-install
+        timeout-minutes: 5
+        working-directory: ui/contact-app
+        # Maven package has already installed this exact lockfile with npm ci.
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Verify packaged application CSP in Chromium
+        id: browser
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.browser-install.outcome == 'success' }}
+        timeout-minutes: 4
+        working-directory: ui/contact-app
+        env:
+          CSP_BASE_URL: http://127.0.0.1:8080
+        run: |
+          npx --no-install playwright test --config=playwright.csp.config.ts
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          report_path = Path('test-results/csp/results.json')
+          if not report_path.is_file():
+              raise SystemExit('Browser command returned success without the required JSON report.')
+          report = json.loads(report_path.read_text())
+          stats = report.get('stats', {})
+          for key in ('expected', 'unexpected', 'flaky', 'skipped'):
+              if type(stats.get(key)) is not int or stats[key] < 0:
+                  raise SystemExit('Browser report has invalid outcome counts.')
+          tests = []
+          def collect(suite):
+              for spec in suite.get('specs', []):
+                  tests.extend(spec.get('tests', []))
+              for nested in suite.get('suites', []):
+                  collect(nested)
+          for suite in report.get('suites', []):
+              collect(suite)
+          if not tests or stats['expected'] != len(tests) or any(stats[key] for key in ('unexpected', 'flaky', 'skipped')) or report.get('errors'):
+              raise SystemExit('Browser report does not establish complete successful execution.')
+          for test in tests:
+              results = test.get('results', [])
+              if test.get('expectedStatus') != 'passed' or len(results) != 1 or results[0].get('status') != 'passed':
+                  raise SystemExit('Browser report contains an unpassed, unexecuted, or retried test.')
+          duration = stats.get('duration')
+          if type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0:
+              raise SystemExit('Browser report has no valid elapsed duration.')
+          summary = f"## Packaged CSP browser checks\n\nTests passed: {len(tests)}; failed: 0; skipped: 0; retries: 0. Playwright elapsed time: {duration / 1000:.2f} seconds.\n\nScope: the packaged application at localhost, with the strict CSP and browser enforcement enabled.\n"
+          print(summary)
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as output:
+              output.write(summary)
+          PY
+
+      - name: Upload packaged CSP browser evidence
+        # Make browser diagnostics available while the independent scan runs.
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: csp-browser-report
+          path: |
+            ui/contact-app/playwright-csp-report/
+            ui/contact-app/test-results/csp/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.14.0
+        # Preserve independent scanner evidence if browser validation fails.
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: 'http://localhost:8080'
           rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j -l WARN'
+          # Preserve the rules file's WARN/FAIL distinction; FAIL must fail CI.
+          cmd_options: '-a -j -l WARN -I'
+          fail_action: true
           allow_issue_writing: false
           artifact_name: 'zap-baseline-internal'
 
       - name: Upload ZAP Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: zap-baseline-report
@@ -100,6 +189,7 @@ jobs:
   zap-api-scan:
     name: ZAP API Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       # CI-only test credentials - these are NOT used in production deployments.
       # Fallbacks allow the workflow to run without repository secrets configured.
@@ -126,10 +216,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -149,8 +239,17 @@ jobs:
             echo "ERROR: Expected exactly one JAR in target/, found ${#JARS[@]}"
             exit 1
           fi
+          # Only this disposable API scan uses finite test throughput capacities.
+          # Default production limits are exercised by separate rate-limit tests.
           java -jar "${JARS[0]}" \
             --spring.profiles.active=dev \
+            --csp.relaxed=false \
+            --rate-limit.login.requests=10000 \
+            --rate-limit.login.duration-seconds=60 \
+            --rate-limit.register.requests=10000 \
+            --rate-limit.register.duration-seconds=60 \
+            --rate-limit.api.requests=10000 \
+            --rate-limit.api.duration-seconds=60 \
             --spring.datasource.url=jdbc:postgresql://localhost:5432/${POSTGRES_DB} \
             --spring.datasource.username="${POSTGRES_USER}" \
             --spring.datasource.password="${POSTGRES_PASSWORD}" \
@@ -170,19 +269,34 @@ jobs:
           fi
 
       - name: ZAP API Scan
-        uses: zaproxy/action-api-scan@v0.9.0
+        id: zap
+        # Leave time for the completion summary and partial artifacts within the job budget.
+        timeout-minutes: 20
+        uses: zaproxy/action-api-scan@v0.10.0
         with:
           target: 'http://localhost:8080/v3/api-docs'
           format: openapi
           rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j -l WARN'
+          cmd_options: '-a -j -l WARN -I --hook=/zap/wrk/scripts/zap_api_hooks.py'
+          fail_action: true
           allow_issue_writing: false
           artifact_name: 'zap-api-internal'
 
+      - name: Verify completed ZAP API scan and publish summary
+        if: always()
+        env:
+          ZAP_OUTCOME: ${{ steps.zap.outcome }}
+          RUN_CANCELLED: ${{ job.status == 'cancelled' }}
+        run: python3 scripts/zap_api_summary.py
+
       - name: Upload ZAP API Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: zap-api-report
-          path: report_html.html
-          retention-days: 30
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+            zap-api-state.json
+          retention-days: 7

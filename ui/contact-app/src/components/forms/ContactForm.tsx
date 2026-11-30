@@ -37,6 +37,7 @@ export function ContactForm({ contact, onSubmit, onCancel, isLoading }: ContactF
       onSubmit={handleSubmit(onSubmit)}
       className="space-y-4"
       aria-label={isEdit ? 'Edit contact form' : 'Create contact form'}
+      noValidate
     >
       {isEdit ? (
         // Hidden input to include ID in edit submissions
