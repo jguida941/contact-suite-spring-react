@@ -2,15 +2,25 @@ name: ZAP DAST Scan
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
+    paths-ignore: ['**/*.md', 'badges/**']
   pull_request:
-    branches: [master]
+    branches: [main, master]
+    paths-ignore: ['**/*.md', 'badges/**']
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   zap-baseline:
     name: ZAP Baseline Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       # CI-only test credentials - these are NOT used in production deployments.
       # Fallbacks allow the workflow to run without repository secrets configured.
@@ -100,6 +110,7 @@ jobs:
   zap-api-scan:
     name: ZAP API Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       # CI-only test credentials - these are NOT used in production deployments.
       # Fallbacks allow the workflow to run without repository secrets configured.

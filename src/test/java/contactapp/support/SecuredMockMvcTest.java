@@ -33,7 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
  */
 @SpringBootTest
 @ActiveProfiles("integration")
-public abstract class SecuredMockMvcTest extends PostgresContainerSupport {
+public abstract class SecuredMockMvcTest extends PostgresTestSupport {
 
     @Autowired
     private WebApplicationContext context;

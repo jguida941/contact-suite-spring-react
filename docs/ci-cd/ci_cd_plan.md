@@ -1,6 +1,8 @@
-# CI/CD Plan - CS320 Contact Service
+# Historical CI/CD Plan - CS320 Contact Service
 
-This document tracks how we will harden the GitHub Actions workflow from a simple compile/test run into a production-grade pipeline. Follow the phases below; check items off as they land.
+This is the archived coursework implementation checklist. Its checkmarks record the implementation status reported at the time, not proof that a current revision passes validation or that a deployment occurred. Some tool versions, commands, and scheduling choices below have been superseded.
+
+Use [the current pipeline](pipeline.md), [quality-report definitions](quality-reports.md), and [the workflow](../../.github/workflows/java-ci.yml) as the current configuration references. In particular, mutation testing and Maven dependency scanning now run once on Ubuntu / JDK 21; Windows runs the explicitly smaller portable scope. Test execution is sequential, container validation requires an explicit full-validation run or release, and Docker publication occurs only for releases. The current workflow never retries a failed quality gate with that gate disabled.
 
 ## Phase 1 - Baseline CI
 1. ✅ Compile `src/main` and `src/test` with JDK 17 using the jars in `lib/`.
@@ -23,7 +25,7 @@ This document tracks how we will harden the GitHub Actions workflow from a simpl
 ## Phase 4 - Cross-Version Confidence
 1. ✅ Expand the job matrix to JDK 17 and JDK 21 on Ubuntu.
 2. ✅ (Optional) Add a Windows runner to ensure developer parity across OSes.
-   - Windows uses the `skip-testcontainers` profile: runs service/controller suites against H2 (no Docker) with a reduced JaCoCo gate that excludes container-only paths; mutation still runs. Legacy `getInstance()` suites are tagged `legacy-singleton` and can be run separately with `-Plegacy-singleton` when needed.
+   - The original Windows setup used the `skip-testcontainers` profile. The current compatibility selector still has that name, but PostgreSQL-backed controller and integration suites are excluded, and mutation testing is assigned to the canonical Ubuntu job. See the [current scope table](pipeline.md#test-and-coverage-scopes). Legacy `getInstance()` suites are tagged `legacy-singleton` and can be run separately with `-Plegacy-singleton` when needed.
 
 ## Phase 5 - Release Automation
 1. ✅ On tagged releases (`v*`), run `mvn package` and upload the JAR as a release artifact using `actions/upload-artifact`.
@@ -38,9 +40,9 @@ This document tracks how we will harden the GitHub Actions workflow from a simpl
 
 ## Phase 7 - Advanced Enhancements
 1. ✅ Integrate OWASP Dependency Check (or similar) to scan third-party jars for CVEs.
-2. ✅ Experiment with parallel test execution (Surefire now runs tests in parallel classes).
+2. ✅ Experiment with parallel test execution (historical experiment; current Surefire execution is sequential).
 3. ✅ Add container-based testing (Dockerized Maven run mirrors prod environment).
-4. ✅ Introduce mutation testing (PITest) to prove the unit tests detect injected defects.
+4. ✅ Introduce mutation testing (PITest) to check whether assertions detect selected injected faults.
 5. ✅ Revisit workflow documentation in `README.md` once enhancements land and include the build badge.
 6. ✅ Publish per-run QA summaries in the GitHub Actions job summary (tests, JaCoCo, PITest, Dependency-Check) via `scripts/ci_metrics_summary.py`.
 7. ✅ Normalize CI flags so Dependency-Check skip/delay settings (`dependency.check.skip`, `nvdApiDelay`) match the Maven configuration and avoid hanging runs when secrets are absent.
@@ -89,15 +91,14 @@ This document tracks how we will harden the GitHub Actions workflow from a simpl
 ## Phase 11 - Docker Packaging in CI ✅
 1. ✅ Add `docker-build` job to `.github/workflows/java-ci.yml` (runs after `build-test` succeeds).
 2. ✅ Build Docker image using multi-stage `Dockerfile` with layer caching via Docker Buildx.
-3. ✅ Push images to GitHub Container Registry (ghcr.io) on main/master push events.
+3. ✅ Add image publication to GitHub Container Registry (ghcr.io); the current workflow publishes only for releases.
 4. ✅ Health check step: Start docker compose stack, wait for `/actuator/health` to return healthy.
 5. ✅ Smoke test: Validate health endpoint returns `"status":"UP"`.
 6. ✅ Cleanup: Tear down stack with `docker compose down -v` (always runs).
 7. ✅ Upload docker build logs as artifact on failure for debugging.
 8. ✅ Added `Makefile` with 30+ targets for local dev (build, docker, quality, UI).
 
-Keep this plan updated as each phase lands. When a task completes, we replace the checkbox with ✅ and add links to PRs or workflow runs for traceability.
-Once all phases are complete, we summarize the final workflow in `README.md`.
+This checklist is retained as project history. Update the current pipeline documentation and link actual workflow evidence when changing today's behavior. The cookie-rollout items below also retain their original recorded status; they do not assert that the remaining rollout or observation steps occurred.
 
 <a id="phase-5-5-cookie-rollout"></a>
 ## Phase 5.5 Cookie Rollout Checklist
@@ -114,9 +115,9 @@ Once all phases are complete, we summarize the final workflow in `README.md`.
 
 ---
 
-## Completion Summary
+## Archived Implementation Summary
 
-**All core CI/CD phases are COMPLETE** ✅
+The original plan recorded the core implementation phases as complete. Manual branch protection and unchecked rollout tasks were separate outstanding items. This table is not a current security or CI pass report.
 
 | Phase | Description | Status |
 |-------|-------------|--------|
@@ -136,7 +137,7 @@ Once all phases are complete, we summarize the final workflow in `README.md`.
 
 ## Future Development
 
-The CI/CD foundation is complete. See **[FUTURE_ROADMAP.md](../roadmaps/FUTURE_ROADMAP.md)** for the evolution into a Jira-like project management platform, which will require additional CI/CD enhancements:
+See **[FUTURE_ROADMAP.md](../roadmaps/FUTURE_ROADMAP.md)** for proposed evolution into a Jira-like project management platform and further CI/CD work:
 
 - WebSocket testing for real-time notifications
 - Performance/load testing integration

@@ -6,6 +6,8 @@ Security audit reports and vulnerability assessments.
 
 | Document | Purpose |
 |----------|---------|
+| [2026-11-coursework-maintenance.md](2026-11-coursework-maintenance.md) | Older coursework maintenance: dependency changes, historical evidence, CI corrections, and validation status |
+| [dependency-baseline-2026-11-30.json](dependency-baseline-2026-11-30.json) | Original scan provenance, all affected component records and advisory IDs, and npm audit baseline |
 | [security-review-2025-12-03-comprehensive.md](security-review-2025-12-03-comprehensive.md) | Full security audit with OWASP Top 10 analysis |
 | [security-review-2025-12-03-git-diff.md](security-review-2025-12-03-git-diff.md) | Targeted review of recent code changes |
 

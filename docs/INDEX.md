@@ -55,6 +55,7 @@
 | [`adrs/ADR-0052-production-auth-system.md`](adrs/ADR-0052-production-auth-system.md) | Production-grade auth system (ADR) |
 | [Authentication implementation plan](design-notes/notes/production-auth-system-plan.md) | Implementation plan for ADR-0052 |
 | [`security-reviews/`](security-reviews/) | Security audit reports |
+| [November 2026 coursework maintenance](security-reviews/2026-11-coursework-maintenance.md) | Dependency update evidence, historical scan counts, corrected CI metrics, and validation status |
 | [`../src/main/java/contactapp/security/`](../src/main/java/contactapp/security/) | JWT auth, User entity, SecurityConfig |
 
 ## Key Files

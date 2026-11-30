@@ -10,16 +10,18 @@
 name: API Fuzzing
 
 on:
-  # Run after main CI passes on push to main/master
+  # Independent API contract checks for application changes
   push:
     branches:
       - main
       - master
+    paths-ignore: ['**/*.md', 'badges/**']
   # Run on PRs to catch issues before merge
   pull_request:
     branches:
       - main
       - master
+    paths-ignore: ['**/*.md', 'badges/**']
   # Allow manual trigger for testing
   workflow_dispatch:
 
@@ -27,6 +29,9 @@ on:
 concurrency:
   group: api-fuzzing-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   api-fuzz:
@@ -61,7 +66,7 @@ jobs:
           pip install schemathesis pyyaml
           schemathesis --version
 
-      # Build the app first (skip tests since main CI already ran them)
+      # Build the app; Java CI owns unit, integration, and quality gates independently
       - name: Build application
         run: mvn -B -DskipTests package
 

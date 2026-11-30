@@ -91,6 +91,8 @@ export const taskRequestSchema = z.object({
 });
 
 export type Task = z.infer<typeof taskSchema>;
+// Form input may omit status; validation supplies the TODO default before submission.
+export type TaskRequestInput = z.input<typeof taskRequestSchema>;
 export type TaskRequest = z.infer<typeof taskRequestSchema>;
 
 // ==================== Appointment Schemas ====================

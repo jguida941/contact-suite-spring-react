@@ -1,178 +1,133 @@
 import { useEffect, useState } from 'react';
 import './App.css';
-import sampleMetrics from './data/sampleMetrics';
 
+const labels = {
+  tests: 'Tests', coverage: 'Line coverage', mutation: 'Mutation detection',
+  spotbugs: 'SpotBugs', dependencyCheck: 'Dependency security',
+};
+const states = {
+  passed: 'Passed', failed: 'Step failed', skipped: 'Skipped', cancelled: 'Cancelled',
+  error: 'Report error', reported: 'Report available', unavailable: 'Unavailable',
+};
 const severityDotColor = {
-  critical: '#f87171',
-  high: '#fb923c',
-  medium: '#facc15',
-  low: '#34d399',
+  critical: '#f87171', high: '#fb923c', medium: '#facc15', low: '#34d399',
 };
 
-function circularGradient(percent) {
-  const angle = (percent / 100) * 360;
-  return `conic-gradient(#22d3ee ${angle}deg, rgba(148, 163, 184, 0.2) ${angle}deg)`;
+function CheckStatus({ check }) {
+  return <p className={`check-status ${check.state}`}>{states[check.state]}: {check.reason}</p>;
 }
 
-function StatCard({ label, value, detail, children }) {
+function StatCard({ label, value, detail, check, children }) {
   return (
     <div className="card">
       <div className="label">{label}</div>
-      <div className="value">{value}</div>
-      <div className="detail">{detail}</div>
+      <div className="value">{value ?? states[check.state]}</div>
+      {detail && <div className="detail">{detail}</div>}
+      <CheckStatus check={check} />
       {children}
     </div>
   );
 }
 
 function App() {
-  const [metrics, setMetrics] = useState(sampleMetrics);
+  const [metrics, setMetrics] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('metrics.json', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((remote) => {
-        setMetrics((prev) => ({
-          ...prev,
-          ...remote,
-          tests: { ...prev.tests, ...remote.tests },
-          coverage: { ...prev.coverage, ...remote.coverage },
-          mutation: { ...prev.mutation, ...remote.mutation },
-          dependencyCheck: { ...prev.dependencyCheck, ...remote.dependencyCheck },
-          timeline: remote.timeline && remote.timeline.length ? remote.timeline : prev.timeline,
-          console: remote.console && remote.console.length ? remote.console : prev.console,
-          run: { ...prev.run, ...remote.run },
-        }));
+    const controller = new AbortController();
+    fetch('metrics.json', { cache: 'no-store', signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`metrics.json returned HTTP ${res.status}`);
+        return res.json();
       })
-      .catch(() => {
-        // keep sample data if metrics.json is missing (local dev)
+      .then((remote) => {
+        if (remote.schemaVersion !== 2 || typeof remote.run?.commit !== 'string' || !remote.checks) {
+          throw new Error('Metrics format is missing or outdated. Regenerate this report.');
+        }
+        for (const key of Object.keys(labels)) {
+          if (!states[remote.checks[key]?.state] || typeof remote.checks[key]?.reason !== 'string') {
+            throw new Error(`Missing check outcome for ${labels[key]}.`);
+          }
+          if (remote.checks[key].state === 'passed' && remote[key] == null) {
+            throw new Error(`A passed check has no recorded measurement: ${labels[key]}.`);
+          }
+        }
+        setMetrics(remote);
+      })
+      .catch((cause) => {
+        if (cause.name !== 'AbortError') setError(cause.message || 'Unable to read metrics.json.');
       });
+    return () => controller.abort();
   }, []);
 
-  const tests = metrics.tests;
-  const coverage = metrics.coverage;
-  const mutation = metrics.mutation;
-  const dep = metrics.dependencyCheck;
-  const timeline = metrics.timeline && metrics.timeline.length ? metrics.timeline : sampleMetrics.timeline;
-  const consoleLines = metrics.console && metrics.console.length ? metrics.console : sampleMetrics.console;
+  if (!metrics) {
+    return <main className="app"><h1>Contact Suite · QA Console</h1>
+      <p role={error ? 'alert' : 'status'}>{error ? `Report unavailable: ${error}` : 'Loading the recorded QA results…'}</p>
+      {error && <p>Serve the downloaded quality artifact over HTTP with its metrics.json file. No sample results are substituted.</p>}
+    </main>;
+  }
 
+  const { tests, coverage, mutation, dependencyCheck: dep, checks, run } = metrics;
   return (
-    <div className="app">
+    <main className="app">
       <header className="header">
         <div>
-          <h1>contact-suite-spring-react · QA Console</h1>
-          <small>
-            {metrics.run.workflow} &mdash; {metrics.run.os} / JDK {metrics.run.jdk} ·{' '}
-            {metrics.run.timestamp}
-          </small>
+          <h1>Contact Suite · QA Console</h1>
+          <small>{run.workflow} — {run.os} / JDK {run.jdk} · {run.timestamp}</small>
         </div>
         <div className="badge-row">
-          <span className="badge">{metrics.run.branch}</span>
-          <span className="badge">#{metrics.run.commit}</span>
-          <span className="badge">{metrics.run.author}</span>
+          <span className="badge">{run.branch}</span>
+          <span className="badge" title={run.commit}>#{run.commit.slice(0, 7)}</span>
         </div>
       </header>
-
+      <section className="scope-note">
+        <strong>Test scope: {run.testScope}.</strong> {run.testScopeReason}
+        <p>Coverage measures executed source lines. Compare jobs only when their source revision, test selection,
+          instrumentation, and runtime behavior match. Tests excluded before JUnit runs are not counted as skipped.</p>
+      </section>
       <section className="grid">
-        <StatCard
-          label="Tests"
-          value={`${tests.passed}/${tests.total} passed`}
-          detail={`Failures: ${tests.failed}, Errors: ${tests.errors}, Skipped: ${tests.skipped}, Runtime: ${tests.duration}s`}
+        <StatCard label="Tests · Surefire + Failsafe" check={checks.tests}
+          value={tests ? `${tests.executed} executed` : null}
+          detail={tests ? `${tests.passed} passed; ${tests.failed} failures; ${tests.errors} errors; ${tests.skipped} skipped by JUnit. Summed report suite time: ${tests.duration}s (not job wall time).` : null}
+        />
+        <StatCard label="Line coverage · this test scope" check={checks.coverage}
+          value={coverage ? `${coverage.percent}%` : null}
+          detail={coverage ? `${coverage.covered} / ${coverage.total} executable lines covered. The Maven gate checks instruction coverage, not this line percentage.` : null}
+        />
+        <StatCard label="Mutation detection · PIT" check={checks.mutation}
+          value={mutation ? `${mutation.percent}%` : null}
+          detail={mutation ? `${mutation.detected} detected / ${mutation.total} generated mutants. ${mutation.killed} killed; ${mutation.survived} survived; ${mutation.noCoverage} had no test coverage.` : null}
         >
-          <div className="progress">
-            <div
-              className="progress-bar"
-              style={{ width: `${(tests.passed / tests.total) * 100}%` }}
-            />
-          </div>
+          {mutation && <p className="detail">Reported outcomes: {Object.entries(mutation.statuses).map(([name, count]) => `${name.toLowerCase()}: ${count}`).join('; ')}.</p>}
         </StatCard>
-
-        <div className="card coverage">
-          <div className="label">Coverage</div>
-          <div className="coverage-ring">
-            <div
-              className="ring"
-              style={{ background: circularGradient(coverage.percent) }}
-            >
-              <span>{coverage.percent}%</span>
-            </div>
-          </div>
-          <div className="detail">{`${coverage.covered} / ${coverage.total} lines`}</div>
-        </div>
-
-        <StatCard
-          label="Mutation Score"
-          value={`${mutation.percent}%`}
-          detail={`Killed ${mutation.killed}, Survived ${mutation.survived}, No coverage ${mutation.noCoverage}`}
+        <StatCard label="Dependency security · OWASP DC" check={checks.dependencyCheck}
+          value={dep ? `${dep.vulnerableDeps} affected records` : null}
+          detail={dep ? `${dep.scanned} dependency records scanned; ${dep.uniqueAdvisories} distinct advisory IDs; ${dep.findings} dependency/advisory matches.` : null}
         >
-          <div className="progress">
-            <div
-              className="progress-bar"
-              style={{ width: `${mutation.percent}%` }}
-            />
-          </div>
-        </StatCard>
-
-        <StatCard
-          label="Dependency-Check"
-          value={`${dep.vulnerableDeps}/${dep.scanned} deps`}
-          detail={`${Object.values(dep.vulnerabilities).reduce(
-            (sum, count) => sum + count,
-            0
-          )} total vulnerabilities`}
-        >
-          <ul className="severity-list">
-            {Object.entries(dep.vulnerabilities).map(([level, count]) => (
-              <li key={level}>
-                <span
-                  className="severity-dot"
-                  style={{ background: severityDotColor[level] || '#94a3b8' }}
-                />
-                {level.toUpperCase()}: {count}
-              </li>
-            ))}
-          </ul>
+          {dep && <>
+            <p className="detail">One dependency can match several advisories; one advisory can affect several dependencies.</p>
+            <ul className="severity-list" aria-label="Severity of dependency/advisory matches">
+              {Object.entries(dep.vulnerabilities).map(([level, count]) => (
+                <li key={level}><span className="severity-dot" style={{ background: severityDotColor[level] || '#94a3b8' }} />{level.toUpperCase()}: {count} matches</li>
+              ))}
+            </ul>
+          </>}
         </StatCard>
       </section>
-
-      <section className="timeline">
-        {timeline.map((stage) => (
-          <div key={stage.stage} className={`stage ${stage.status}`}>
-            <div className="orb">{stage.short || stage.stage.charAt(0)}</div>
-            <div className="name">{stage.stage}</div>
-            <div className="duration">{stage.duration}s</div>
-          </div>
+      <section className="check-list" aria-label="Recorded check outcomes">
+        <h2>Recorded check outcomes</h2>
+        {Object.entries(checks).map(([key, check]) => (
+          <div key={key}><strong>{labels[key]}</strong><CheckStatus check={check} /></div>
         ))}
+        <p>Stage durations are not reported because the source reports do not record workflow timing.</p>
       </section>
-
-      <section className="console">
-        {consoleLines.map((line, index) => {
-          const [tag, message] = line.split('] ');
-          const cleanTag = tag.replace('[', '').toUpperCase();
-          return (
-            <div key={index} className="console-line">
-              <span className="console-tag">{cleanTag}]</span>
-              <span className="console-msg">{message}</span>
-            </div>
-          );
-        })}
-      </section>
-
       <div className="links">
-        <a className="link-button" href="../jacoco/index.html">
-          JaCoCo Report
-        </a>
-        <a className="link-button" href="../spotbugs.html">
-          SpotBugs Report
-        </a>
-        <a className="link-button" href="../../dependency-check-report.html">
-          Dependency-Check
-        </a>
-        <a className="link-button" href="../../pit-reports/index.html">
-          PITest Report
-        </a>
+        {coverage && <a className="link-button" href="../jacoco/index.html">JaCoCo report</a>}
+        {metrics.spotbugs && <a className="link-button" href="../../spotbugs.html">SpotBugs report</a>}
+        {dep && <a className="link-button" href="../../dependency-check-report.html">Dependency-Check report</a>}
+        {mutation && <a className="link-button" href="../../pit-reports/index.html">PIT report</a>}
       </div>
-    </div>
+    </main>
   );
 }
 

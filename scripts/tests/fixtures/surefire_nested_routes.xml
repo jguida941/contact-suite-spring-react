@@ -1,0 +1,28 @@
+<testsuite version="3.0.2" name="contactapp.config.SpaControllerTest" time="1.376" tests="0" errors="0" skipped="0" failures="0">
+  <!--Minimized actual Surefire report from run 46498211604, artifact 15419856249. Properties and console output removed; testcase attributes preserved.-->
+  <testcase name="userRoutesForwardToIndex(String)[1]" classname="User Routes" time="0.015" />
+  <testcase name="userRoutesForwardToIndex(String)[2]" classname="User Routes" time="0.007" />
+  <testcase name="registerForwardsToIndex" classname="Authentication Routes" time="0.005" />
+  <testcase name="loginForwardsToIndex" classname="Authentication Routes" time="0.004" />
+  <testcase name="errorRoutesForwardToIndex(String)[1]" classname="Error Routes" time="0.006" />
+  <testcase name="errorRoutesForwardToIndex(String)[2]" classname="Error Routes" time="0.005" />
+  <testcase name="assetsServedDirectly" classname="Static Resources" time="0.013" />
+  <testcase name="rootServesIndex" classname="Static Resources" time="0.006" />
+  <testcase name="adminSubsectionForwardsToIndex" classname="Admin Routes" time="0.007" />
+  <testcase name="adminForwardsToIndex" classname="Admin Routes" time="0.006" />
+  <testcase name="adminSectionRoutesForwardToIndex(String)[1]" classname="Admin Routes" time="0.006" />
+  <testcase name="adminSectionRoutesForwardToIndex(String)[2]" classname="Admin Routes" time="0.005" />
+  <testcase name="adminSectionRoutesForwardToIndex(String)[3]" classname="Admin Routes" time="0.004" />
+  <testcase name="postToSpaRoutesRejected" classname="Security: Routes NOT forwarded" time="0.005" />
+  <testcase name="apiRoutesNotIntercepted" classname="Security: Routes NOT forwarded" time="0.005" />
+  <testcase name="authApiRoutesNotIntercepted" classname="Security: Routes NOT forwarded" time="0.008" />
+  <testcase name="actuatorRoutesNotIntercepted" classname="Security: Routes NOT forwarded" time="0.014" />
+  <testcase name="detailRoutesForwardToIndex(String)[1]" classname="Main Application Routes" time="0.006" />
+  <testcase name="detailRoutesForwardToIndex(String)[2]" classname="Main Application Routes" time="0.006" />
+  <testcase name="detailRoutesForwardToIndex(String)[3]" classname="Main Application Routes" time="0.006" />
+  <testcase name="detailRoutesForwardToIndex(String)[4]" classname="Main Application Routes" time="0.005" />
+  <testcase name="collectionRoutesForwardToIndex(String)[1]" classname="Main Application Routes" time="0.005" />
+  <testcase name="collectionRoutesForwardToIndex(String)[2]" classname="Main Application Routes" time="0.006" />
+  <testcase name="collectionRoutesForwardToIndex(String)[3]" classname="Main Application Routes" time="0.006" />
+  <testcase name="collectionRoutesForwardToIndex(String)[4]" classname="Main Application Routes" time="0.005" />
+</testsuite>

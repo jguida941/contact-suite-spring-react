@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { taskRequestSchema, ValidationLimits, type TaskRequest, type Task } from '@/lib/schemas';
+import { taskRequestSchema, ValidationLimits, type TaskRequestInput, type TaskRequest, type Task } from '@/lib/schemas';
 import { projectsApi, adminApi, authApi } from '@/lib/api';
 
 interface TaskFormProps {
@@ -44,7 +44,7 @@ export function TaskForm({ task, onSubmit, onCancel, isLoading }: TaskFormProps)
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm<TaskRequest>({
+  } = useForm<TaskRequestInput, unknown, TaskRequest>({
     resolver: zodResolver(taskRequestSchema),
     defaultValues: task
       ? {

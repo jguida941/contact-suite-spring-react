@@ -5,6 +5,7 @@ import contactapp.persistence.entity.AppointmentEntity;
 import contactapp.persistence.repository.AppointmentRepository;
 import contactapp.security.User;
 import contactapp.security.UserRepository;
+import contactapp.support.PostgresTestSupport;
 import contactapp.support.TestUserFactory;
 import java.time.Instant;
 import java.util.Date;
@@ -13,30 +14,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Full-stack AppointmentService tests against Postgres (Testcontainers).
+ * Full-stack AppointmentService tests against the disposable PostgreSQL test service.
  */
 @SpringBootTest
 @ActiveProfiles("integration")
-@Testcontainers
-class AppointmentServiceIT {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+class AppointmentServiceIT extends PostgresTestSupport {
 
     @Autowired
     private AppointmentService appointmentService;

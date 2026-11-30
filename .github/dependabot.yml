@@ -10,3 +10,31 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
+  - package-ecosystem: "npm"
+    directories:
+      - "/ui/contact-app"
+      - "/ui/qa-dashboard"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "15:30"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 5
+    groups:
+      compatible-updates:
+        update-types: ["minor", "patch"]
+    labels:
+      - "dependencies"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "15:30"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
+    labels:
+      - "dependencies"

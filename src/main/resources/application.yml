@@ -39,6 +39,12 @@ spring:
       # Override via SYSTEM_USER_PASSWORD_HASH env var in production (no plaintext secrets in git).
       system_user_password_hash: ${SYSTEM_USER_PASSWORD_HASH:$2y$10$wW7tqpZkv5HjAcEX3OXJxOJ3wHXk98XKWUD656/VTZSpBpfUYyX5C}
 
+# Keep springdoc's resource locator aligned with the managed Swagger UI WebJar.
+# Spring Boot's Maven resource filtering replaces this build property.
+springdoc:
+  swagger-ui:
+    version: "@swagger-ui.version@"
+
 # -----------------------------------------------------------------------------
 # Actuator Configuration (applies to all profiles unless overridden)
 # -----------------------------------------------------------------------------

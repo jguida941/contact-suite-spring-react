@@ -26,7 +26,7 @@ Open the [React app](http://localhost:5173) or explore the endpoints in [Swagger
 
 ## Quality reports
 
-The Java CI workflow publishes test, coverage, and static analysis reports. Select a screenshot for the full-size report image or open the coverage chart to explore individual packages.
+The Java CI workflow publishes test, coverage, and static analysis reports. The screenshots below are historical examples, not current validation results. Open the latest workflow run for current evidence, or the coverage chart to explore individual packages. The [November 2026 maintenance record](docs/security-reviews/2026-11-coursework-maintenance.md) explains the dependency updates and corrected metric definitions.
 
 | QA console | GitHub Actions summary |
 | :---: | :---: |
@@ -47,6 +47,7 @@ The Java CI workflow publishes test, coverage, and static analysis reports. Sele
 | Work on the API or frontend | [REST endpoints](docs/architecture/api-and-ui.md#endpoint-summary) · [React UI](docs/architecture/api-and-ui.md#react-ui-layer-phase-4) |
 | Understand access and monitoring | [Authentication and request tracing](docs/architecture/security-and-observability.md) · [Actuator endpoints](docs/operations/ACTUATOR_ENDPOINTS.md) |
 | Build, test, or deploy | [CI/CD pipeline](docs/ci-cd/pipeline.md) · [Docker setup](docs/operations/DOCKER_SETUP.md) |
+| Review dependency and CI maintenance | [November 2026 security and CI review](docs/security-reviews/2026-11-coursework-maintenance.md) |
 | Explore the original CS320 assignment | [Project history](docs/showcase/project-history.md) · [Original requirements](docs/cs320-requirements/README.md) |
 
 [Documentation index](docs/INDEX.md) · [Demo guide](docs/showcase/DEMO.md) · [Roadmap](docs/roadmaps/ROADMAP.md) · [License](LICENSE)

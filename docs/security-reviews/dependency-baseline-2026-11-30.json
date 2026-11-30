@@ -1,0 +1,1991 @@
+{
+  "observed_at": "2026-11-30T19:48:53.015408881Z",
+  "source_revision": "961e099516b24435a4ed3332a2ea3fb3f155e42c",
+  "workflow_run": "https://github.com/jguida941/contact-suite-spring-react/actions/runs/46498211604",
+  "artifact_id": 15418762047,
+  "artifact_sha256": "28960dd1fde77795b97d523828eab158865a9361ec2c741902c2b3484fd90cce",
+  "report_sha256": "b8b66ad46b6f76694ec26ceabce6de0e13a5417801de7fbae45940f709603bf5",
+  "scanner": "12.1.9",
+  "dependency_records_scanned": 127,
+  "affected_dependency_records": 17,
+  "advisory_matches": 197,
+  "unique_advisory_ids": 145,
+  "severity_by_match": {
+    "HIGH": 61,
+    "CRITICAL": 30,
+    "MEDIUM": 97,
+    "LOW": 9
+  },
+  "interpretation": "Scanner matches are observations, not proof that each issue is exploitable. IDs can repeat across components; no 2025 clean-scan baseline is asserted.",
+  "components": [
+    {
+      "component": "assertj-core-3.27.6.jar",
+      "packages": [
+        "pkg:maven/org.assertj/assertj-core@3.27.6"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-24400",
+          "source": "NVD",
+          "severity": "HIGH"
+        }
+      ]
+    },
+    {
+      "component": "docker-java-transport-zerodep-3.7.0.jar (shaded: org.apache.httpcomponents.client5:httpclient5:5.5.1)",
+      "packages": [
+        "pkg:maven/org.apache.httpcomponents.client5/httpclient5@5.5.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-71290",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-64607",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "docker-java-transport-zerodep-3.7.0.jar (shaded: org.apache.httpcomponents.core5:httpcore5:5.3.6)",
+      "packages": [
+        "pkg:maven/org.apache.httpcomponents.core5/httpcore5@5.3.6"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-54399",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54428",
+          "source": "NVD",
+          "severity": "HIGH"
+        }
+      ]
+    },
+    {
+      "component": "jackson-core-3.0.3.jar",
+      "packages": [
+        "pkg:maven/tools.jackson.core/jackson-core@3.0.3"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-29062",
+          "source": "NVD",
+          "severity": "HIGH"
+        }
+      ]
+    },
+    {
+      "component": "jackson-databind-2.20.1.jar",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-54512",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54513",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54514",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-54515",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "jackson-databind-3.0.3.jar",
+      "packages": [
+        "pkg:maven/tools.jackson.core/jackson-databind@3.0.3"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-29062",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54512",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54513",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-54518",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-54514",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-54515",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-54516",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-54517",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "log4j-api-2.25.3.jar",
+      "packages": [
+        "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.3"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-34479",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-34477",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-49844",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "postgresql-42.7.8.jar",
+      "packages": [
+        "pkg:maven/org.postgresql/postgresql@42.7.8"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-54291",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-42198",
+          "source": "NVD",
+          "severity": "HIGH"
+        }
+      ]
+    },
+    {
+      "component": "spring-boot-data-jpa-4.0.1.jar",
+      "packages": [
+        "pkg:maven/org.springframework.boot/spring-boot-data-jpa@4.0.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-40974",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40971",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40976",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-22731",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22733",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40972",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40975",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40973",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40970",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40977",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-47834",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41001",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40992",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "spring-boot-sql-4.0.1.jar",
+      "packages": [
+        "pkg:maven/org.springframework.boot/spring-boot-sql@4.0.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-40974",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40971",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40976",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-22731",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22733",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40972",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40975",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40973",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40970",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40977",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41001",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40992",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "spring-boot-web-server-4.0.1.jar",
+      "packages": [
+        "pkg:maven/org.springframework.boot/spring-boot-web-server@4.0.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-40974",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40971",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-40976",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-22731",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22733",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40972",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40975",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40973",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40970",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40977",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41001",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-40992",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "spring-core-7.0.2.jar",
+      "packages": [
+        "pkg:maven/org.springframework/spring-core@7.0.2"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-41855",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-47884",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-47890",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-47891",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-47892",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59313",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59283",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-41838",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41842",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41848",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41850",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41851",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47885",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47886",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47888",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47889",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47893",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-59282",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22740",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41854",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41844",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41845",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41846",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-47883",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-47887",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-59281",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-22737",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41840",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41841",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41843",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-22745",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41852",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41853",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-59280",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41839",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-59314",
+          "source": "NVD",
+          "severity": "LOW"
+        },
+        {
+          "id": "CVE-2026-22741",
+          "source": "NVD",
+          "severity": "LOW"
+        },
+        {
+          "id": "CVE-2026-22735",
+          "source": "NVD",
+          "severity": "LOW"
+        }
+      ]
+    },
+    {
+      "component": "spring-data-jpa-4.0.1.jar",
+      "packages": [
+        "pkg:maven/org.springframework.data/spring-data-jpa@4.0.1"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-47834",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "component": "spring-security-core-7.0.2.jar",
+      "packages": [
+        "pkg:maven/org.springframework.security/spring-security-core@7.0.2"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-22732",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59270",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59354",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22747",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22753",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22754",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40988",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41707",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-47841",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-40993",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-22748",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-47842",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41008",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41706",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-47877",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-59276",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41003",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41694",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-22751",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-22746",
+          "source": "NVD",
+          "severity": "LOW"
+        }
+      ]
+    },
+    {
+      "component": "swagger-ui-5.30.1.jar: swagger-ui-bundle.js",
+      "packages": [
+        "pkg:javascript/DOMPurify@3.2.6"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-116803",
+          "source": "RETIREJS",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-49978",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-49458",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-49459",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41240",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-0540",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65902",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65914",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2025-15599",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65898",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65899",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65900",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65901",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65903",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65912",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65913",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-66010",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41238",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41239",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-75838",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-109345",
+          "source": "RETIREJS",
+          "severity": "LOW"
+        },
+        {
+          "id": "CVE-2026-116802",
+          "source": "RETIREJS",
+          "severity": "LOW"
+        }
+      ]
+    },
+    {
+      "component": "swagger-ui-5.30.1.jar: swagger-ui-es-bundle.js",
+      "packages": [
+        "pkg:javascript/DOMPurify@3.2.6"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-116803",
+          "source": "RETIREJS",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-49978",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-49458",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-49459",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41240",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-0540",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65902",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65914",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2025-15599",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65898",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65899",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65900",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65901",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65903",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65912",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-65913",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-66010",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41238",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-41239",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-75838",
+          "source": "RETIREJS",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-109345",
+          "source": "RETIREJS",
+          "severity": "LOW"
+        },
+        {
+          "id": "CVE-2026-116802",
+          "source": "RETIREJS",
+          "severity": "LOW"
+        }
+      ]
+    },
+    {
+      "component": "tomcat-embed-core-11.0.15.jar",
+      "packages": [
+        "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.15"
+      ],
+      "advisories": [
+        {
+          "id": "CVE-2026-41293",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-43512",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-65905",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-29145",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-43515",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-53434",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-55276",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59083",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-59084",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-65182",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-68525",
+          "source": "NVD",
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "CVE-2026-65183",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-66422",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-68569",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-24734",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-24880",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-29146",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-34483",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-34487",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-41284",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-43513",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-65927",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-68763",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-42498",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-53404",
+          "source": "NVD",
+          "severity": "HIGH"
+        },
+        {
+          "id": "CVE-2026-73180",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-34500",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-55955",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-55956",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-25854",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-50229",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-32990",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-66299",
+          "source": "NVD",
+          "severity": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-43514",
+          "source": "NVD",
+          "severity": "LOW"
+        }
+      ]
+    }
+  ],
+  "npm_audits": {
+    "contact-app": {
+      "observed_on": "2026-11-30",
+      "source_revision": "91b6e278c907eb3e9d5ed798b0bfd61dc1e3ca85",
+      "counts": {
+        "info": 0,
+        "low": 1,
+        "moderate": 4,
+        "high": 15,
+        "critical": 2,
+        "total": 22
+      },
+      "flagged_packages": [
+        {
+          "name": "@babel/core",
+          "severity": "low",
+          "direct": false,
+          "affected_range": "<=7.29.0",
+          "advisories": [
+            {
+              "title": "@babel/core: Arbitrary File Read via sourceMappingURL Comment",
+              "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "@humanfs/node",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": "<0.16.8",
+          "advisories": [
+            {
+              "title": "humanfs: Recursive copy follows symlinked files and copies data from outside the source tree",
+              "url": "https://github.com/advisories/GHSA-p498-v437-472g"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "@vitest/coverage-v8",
+          "severity": "critical",
+          "direct": true,
+          "affected_range": "4.0.0-beta.1 - 4.1.0-beta.6",
+          "advisories": [],
+          "via_packages": [
+            "vitest"
+          ]
+        },
+        {
+          "name": "@vitest/mocker",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": "<=4.1.11",
+          "advisories": [
+            {
+              "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+              "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+            },
+            {
+              "title": "Vitest: Code injection via unauthenticated manual mock registration",
+              "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "ajv",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": "<6.14.0",
+          "advisories": [
+            {
+              "title": "ajv has ReDoS when using `$data` option",
+              "url": "https://github.com/advisories/GHSA-2g4f-4pwh-qvx6"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "baseline-browser-mapping",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": ">=2.0.0 <2.11.0",
+          "advisories": [
+            {
+              "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
+              "url": "https://github.com/advisories/GHSA-w5vr-8v7q-w6rv"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "brace-expansion",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=1.1.20 || 2.0.0 - 2.1.6",
+          "advisories": [
+            {
+              "title": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion",
+              "url": "https://github.com/advisories/GHSA-f886-m6hf-6m8v"
+            },
+            {
+              "title": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion",
+              "url": "https://github.com/advisories/GHSA-f886-m6hf-6m8v"
+            },
+            {
+              "title": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+              "url": "https://github.com/advisories/GHSA-3jxr-9vmj-r5cp"
+            },
+            {
+              "title": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+              "url": "https://github.com/advisories/GHSA-3jxr-9vmj-r5cp"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+              "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+              "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+              "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+              "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895"
+            },
+            {
+              "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+              "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+            },
+            {
+              "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+              "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "browserslist",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=4.28.6",
+          "advisories": [
+            {
+              "title": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM",
+              "url": "https://github.com/advisories/GHSA-c83g-rgw3-j3cx"
+            },
+            {
+              "title": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)",
+              "url": "https://github.com/advisories/GHSA-73wf-gq98-2v4g"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "flatted",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.4.1",
+          "advisories": [
+            {
+              "title": "flatted vulnerable to unbounded recursion DoS in parse() revive phase",
+              "url": "https://github.com/advisories/GHSA-25h7-pfq9-p65f"
+            },
+            {
+              "title": "Prototype Pollution via parse() in NodeJS flatted",
+              "url": "https://github.com/advisories/GHSA-rf6f-7fwh-wjgh"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "js-yaml",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.3.1",
+          "advisories": [
+            {
+              "title": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+              "url": "https://github.com/advisories/GHSA-h67p-54hq-rp68"
+            },
+            {
+              "title": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+              "url": "https://github.com/advisories/GHSA-52cp-r559-cp3m"
+            },
+            {
+              "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+              "url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj"
+            },
+            {
+              "title": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+              "url": "https://github.com/advisories/GHSA-2883-xcg3-v3hh"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "minimatch",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.1.3 || 7.0.0 - 11.0.0",
+          "advisories": [
+            {
+              "title": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern",
+              "url": "https://github.com/advisories/GHSA-3ppc-4f35-3m26"
+            },
+            {
+              "title": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern",
+              "url": "https://github.com/advisories/GHSA-3ppc-4f35-3m26"
+            },
+            {
+              "title": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments",
+              "url": "https://github.com/advisories/GHSA-7r86-cg39-jmmj"
+            },
+            {
+              "title": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments",
+              "url": "https://github.com/advisories/GHSA-7r86-cg39-jmmj"
+            },
+            {
+              "title": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions",
+              "url": "https://github.com/advisories/GHSA-23c5-xmqv-rm74"
+            },
+            {
+              "title": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions",
+              "url": "https://github.com/advisories/GHSA-23c5-xmqv-rm74"
+            },
+            {
+              "title": "minimatch has potential denial of service via globparts amplification",
+              "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "nanoid",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.3.17",
+          "advisories": [
+            {
+              "title": "nanoid: non-secure generators can loop indefinitely with negative size",
+              "url": "https://github.com/advisories/GHSA-28wg-ghj8-5hjv"
+            },
+            {
+              "title": "nanoid: custom generators can loop indefinitely when size is zero",
+              "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8"
+            },
+            {
+              "title": "nanoid: Integer Overflow or Wraparound",
+              "url": "https://github.com/advisories/GHSA-xwg4-73v4-xw9w"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "picomatch",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.0.3",
+          "advisories": [
+            {
+              "title": "Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching",
+              "url": "https://github.com/advisories/GHSA-3v7f-55p6-f55p"
+            },
+            {
+              "title": "Picomatch has a ReDoS vulnerability via extglob quantifiers",
+              "url": "https://github.com/advisories/GHSA-c2c7-rcm5-vvqj"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "postcss",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=8.5.22",
+          "advisories": [
+            {
+              "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+              "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93"
+            },
+            {
+              "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+              "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q"
+            },
+            {
+              "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q \u2014 attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+              "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp"
+            },
+            {
+              "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+              "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "react-router",
+          "severity": "high",
+          "direct": true,
+          "affected_range": "6.0.0 - 7.18.1",
+          "advisories": [
+            {
+              "title": "React Router's vendored turbo-stream v2 allows arbitrary constructor invocation via TYPE_ERROR deserialization leading to Unauth RCE",
+              "url": "https://github.com/advisories/GHSA-49rj-9fvp-4h2h"
+            },
+            {
+              "title": "React Router vulnerable to XSS in unstable RSC redirect handling via javascript: redirect targets",
+              "url": "https://github.com/advisories/GHSA-8646-j5j9-6r62"
+            },
+            {
+              "title": "React Router vulnerable to DoS via unbounded path expansion in __manifest endpoint",
+              "url": "https://github.com/advisories/GHSA-8x6r-g9mw-2r78"
+            },
+            {
+              "title": "React Router vulnerable to Denial of Service via reflected user input in single-fetch",
+              "url": "https://github.com/advisories/GHSA-rxv8-25v2-qmq8"
+            },
+            {
+              "title": "React Router: Potential CSRF via PUT/PATCH/DELETE document requests",
+              "url": "https://github.com/advisories/GHSA-84g9-w2xq-vcv6"
+            },
+            {
+              "title": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)",
+              "url": "https://github.com/advisories/GHSA-wrjc-x8rr-h8h6"
+            },
+            {
+              "title": "React Router: RSCErrorHandler Missing Protocol Validation (XSS)",
+              "url": "https://github.com/advisories/GHSA-h8fp-f39c-q6mh"
+            },
+            {
+              "title": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration",
+              "url": "https://github.com/advisories/GHSA-337j-9hxr-rhxg"
+            },
+            {
+              "title": "React Router: Unauthenticated Denial of Service via Inefficient Route Matching",
+              "url": "https://github.com/advisories/GHSA-chx6-hx7r-mcp5"
+            },
+            {
+              "title": "React Router's same-origin redirect with path starting // causes open redirect via protocol-relative URL reinterpretation",
+              "url": "https://github.com/advisories/GHSA-2j2x-hqr9-3h42"
+            },
+            {
+              "title": "React Router: RSC Mode CSRF Bypass Allows Action Execution Before 400 Response",
+              "url": "https://github.com/advisories/GHSA-qwww-vcr4-c8h2"
+            },
+            {
+              "title": "React Router: Open redirect leading to XSS",
+              "url": "https://github.com/advisories/GHSA-jjmj-jmhj-qwj2"
+            },
+            {
+              "title": "React Router has stored XSS via unescaped Location header in prerendered redirect HTML",
+              "url": "https://github.com/advisories/GHSA-f22v-gfqf-p8f3"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "react-router-dom",
+          "severity": "high",
+          "direct": true,
+          "affected_range": "7.0.0-pre.0 - 7.14.1",
+          "advisories": [],
+          "via_packages": [
+            "react-router"
+          ]
+        },
+        {
+          "name": "rollup",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.58.0",
+          "advisories": [
+            {
+              "title": "Rollup 4 has Arbitrary File Write via Path Traversal",
+              "url": "https://github.com/advisories/GHSA-mw96-cpmx-2vgc"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "source-map-js",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "1.0.0 - 1.2.1",
+          "advisories": [
+            {
+              "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+              "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "vite",
+          "severity": "high",
+          "direct": true,
+          "affected_range": "7.0.0 - 7.3.6",
+          "advisories": [
+            {
+              "title": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling",
+              "url": "https://github.com/advisories/GHSA-4w7w-66w2-5vf9"
+            },
+            {
+              "title": "Vite: `server.fs.deny` bypassed with queries",
+              "url": "https://github.com/advisories/GHSA-v2wj-q39q-566r"
+            },
+            {
+              "title": "Vite Vulnerable to Arbitrary File Read via Vite Dev Server WebSocket",
+              "url": "https://github.com/advisories/GHSA-p9ff-h696-f583"
+            },
+            {
+              "title": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+              "url": "https://github.com/advisories/GHSA-v6wh-96g9-6wx3"
+            },
+            {
+              "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv"
+            },
+            {
+              "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw"
+            },
+            {
+              "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+              "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm"
+            },
+            {
+              "title": "Vite: Cross origin script execution through Vite custom middleware",
+              "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw"
+            },
+            {
+              "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+              "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22"
+            },
+            {
+              "title": "vite: `server.fs.deny` bypass on Windows alternate paths",
+              "url": "https://github.com/advisories/GHSA-fx2h-pf6j-xcff"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "vitest",
+          "severity": "critical",
+          "direct": true,
+          "affected_range": "2.1.0-beta.1 - 4.1.10",
+          "advisories": [
+            {
+              "title": "When Vitest UI server is listening, arbitrary file can be read and executed",
+              "url": "https://github.com/advisories/GHSA-5xrq-8626-4rwp"
+            },
+            {
+              "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+              "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+            }
+          ],
+          "via_packages": [
+            "@vitest/mocker"
+          ]
+        },
+        {
+          "name": "ws",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "8.0.0 - 8.20.1",
+          "advisories": [
+            {
+              "title": "ws: Uninitialized memory disclosure",
+              "url": "https://github.com/advisories/GHSA-58qx-3vcg-4xpx"
+            },
+            {
+              "title": "ws: Memory exhaustion DoS from tiny fragments and data chunks",
+              "url": "https://github.com/advisories/GHSA-96hv-2xvq-fx4p"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "zod",
+          "severity": "high",
+          "direct": true,
+          "affected_range": "<4.6.6",
+          "advisories": [
+            {
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
+            }
+          ],
+          "via_packages": []
+        }
+      ]
+    },
+    "qa-dashboard": {
+      "observed_on": "2026-11-30",
+      "source_revision": "91b6e278c907eb3e9d5ed798b0bfd61dc1e3ca85",
+      "counts": {
+        "info": 0,
+        "low": 1,
+        "moderate": 3,
+        "high": 12,
+        "critical": 0,
+        "total": 16
+      },
+      "flagged_packages": [
+        {
+          "name": "@babel/core",
+          "severity": "low",
+          "direct": false,
+          "affected_range": "<=7.29.0",
+          "advisories": [
+            {
+              "title": "@babel/core: Arbitrary File Read via sourceMappingURL Comment",
+              "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "@humanfs/node",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": "<0.16.8",
+          "advisories": [
+            {
+              "title": "humanfs: Recursive copy follows symlinked files and copies data from outside the source tree",
+              "url": "https://github.com/advisories/GHSA-p498-v437-472g"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "ajv",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": "<6.14.0",
+          "advisories": [
+            {
+              "title": "ajv has ReDoS when using `$data` option",
+              "url": "https://github.com/advisories/GHSA-2g4f-4pwh-qvx6"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "baseline-browser-mapping",
+          "severity": "moderate",
+          "direct": false,
+          "affected_range": ">=2.0.0 <2.11.0",
+          "advisories": [
+            {
+              "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
+              "url": "https://github.com/advisories/GHSA-w5vr-8v7q-w6rv"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "brace-expansion",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=1.1.20",
+          "advisories": [
+            {
+              "title": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion",
+              "url": "https://github.com/advisories/GHSA-f886-m6hf-6m8v"
+            },
+            {
+              "title": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+              "url": "https://github.com/advisories/GHSA-3jxr-9vmj-r5cp"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+              "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg"
+            },
+            {
+              "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+              "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895"
+            },
+            {
+              "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+              "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+            },
+            {
+              "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+              "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "browserslist",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=4.28.6",
+          "advisories": [
+            {
+              "title": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM",
+              "url": "https://github.com/advisories/GHSA-c83g-rgw3-j3cx"
+            },
+            {
+              "title": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)",
+              "url": "https://github.com/advisories/GHSA-73wf-gq98-2v4g"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "flatted",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.4.1",
+          "advisories": [
+            {
+              "title": "flatted vulnerable to unbounded recursion DoS in parse() revive phase",
+              "url": "https://github.com/advisories/GHSA-25h7-pfq9-p65f"
+            },
+            {
+              "title": "Prototype Pollution via parse() in NodeJS flatted",
+              "url": "https://github.com/advisories/GHSA-rf6f-7fwh-wjgh"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "js-yaml",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.3.1",
+          "advisories": [
+            {
+              "title": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+              "url": "https://github.com/advisories/GHSA-h67p-54hq-rp68"
+            },
+            {
+              "title": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+              "url": "https://github.com/advisories/GHSA-52cp-r559-cp3m"
+            },
+            {
+              "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+              "url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj"
+            },
+            {
+              "title": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+              "url": "https://github.com/advisories/GHSA-2883-xcg3-v3hh"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "minimatch",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.1.3",
+          "advisories": [
+            {
+              "title": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern",
+              "url": "https://github.com/advisories/GHSA-3ppc-4f35-3m26"
+            },
+            {
+              "title": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments",
+              "url": "https://github.com/advisories/GHSA-7r86-cg39-jmmj"
+            },
+            {
+              "title": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions",
+              "url": "https://github.com/advisories/GHSA-23c5-xmqv-rm74"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "nanoid",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=3.3.17",
+          "advisories": [
+            {
+              "title": "nanoid: non-secure generators can loop indefinitely with negative size",
+              "url": "https://github.com/advisories/GHSA-28wg-ghj8-5hjv"
+            },
+            {
+              "title": "nanoid: custom generators can loop indefinitely when size is zero",
+              "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8"
+            },
+            {
+              "title": "nanoid: Integer Overflow or Wraparound",
+              "url": "https://github.com/advisories/GHSA-xwg4-73v4-xw9w"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "picomatch",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.0.3",
+          "advisories": [
+            {
+              "title": "Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching",
+              "url": "https://github.com/advisories/GHSA-3v7f-55p6-f55p"
+            },
+            {
+              "title": "Picomatch has a ReDoS vulnerability via extglob quantifiers",
+              "url": "https://github.com/advisories/GHSA-c2c7-rcm5-vvqj"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "postcss",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<=8.5.22",
+          "advisories": [
+            {
+              "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+              "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93"
+            },
+            {
+              "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+              "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q"
+            },
+            {
+              "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q \u2014 attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+              "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp"
+            },
+            {
+              "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+              "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "rollup",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "4.0.0 - 4.58.0",
+          "advisories": [
+            {
+              "title": "Rollup 4 has Arbitrary File Write via Path Traversal",
+              "url": "https://github.com/advisories/GHSA-mw96-cpmx-2vgc"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "source-map-js",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "1.0.0 - 1.2.1",
+          "advisories": [
+            {
+              "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+              "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "vite",
+          "severity": "high",
+          "direct": true,
+          "affected_range": "7.0.0 - 7.3.6",
+          "advisories": [
+            {
+              "title": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling",
+              "url": "https://github.com/advisories/GHSA-4w7w-66w2-5vf9"
+            },
+            {
+              "title": "Vite: `server.fs.deny` bypassed with queries",
+              "url": "https://github.com/advisories/GHSA-v2wj-q39q-566r"
+            },
+            {
+              "title": "Vite Vulnerable to Arbitrary File Read via Vite Dev Server WebSocket",
+              "url": "https://github.com/advisories/GHSA-p9ff-h696-f583"
+            },
+            {
+              "title": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+              "url": "https://github.com/advisories/GHSA-v6wh-96g9-6wx3"
+            },
+            {
+              "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv"
+            },
+            {
+              "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw"
+            },
+            {
+              "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+              "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm"
+            },
+            {
+              "title": "Vite: Cross origin script execution through Vite custom middleware",
+              "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw"
+            },
+            {
+              "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+              "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22"
+            },
+            {
+              "title": "vite: `server.fs.deny` bypass on Windows alternate paths",
+              "url": "https://github.com/advisories/GHSA-fx2h-pf6j-xcff"
+            }
+          ],
+          "via_packages": []
+        },
+        {
+          "name": "zod",
+          "severity": "high",
+          "direct": false,
+          "affected_range": "<4.6.6",
+          "advisories": [
+            {
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
+            }
+          ],
+          "via_packages": []
+        }
+      ]
+    }
+  }
+}
