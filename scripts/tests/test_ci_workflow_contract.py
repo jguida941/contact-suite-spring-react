@@ -118,10 +118,14 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("portable-h2", env["TEST_SCOPE"])
 
     def test_missing_nvd_key_cannot_be_a_green_security_result(self):
-        credential_step = next(step for step in self.build["steps"] if step.get("name", "").startswith("Require credentials"))
-        self.assertIn("env.NVD_API_KEY == ''", credential_step["if"])
-        result = subprocess.run(["bash", "-e", "-c", credential_step["run"]], capture_output=True, check=False)
+        credential_step = self.steps["dependency-credentials"]
+        self.assertNotIn("env.NVD_API_KEY == ''", credential_step["if"])
+        self.assertIn("env.CANONICAL_QA == 'true'", credential_step["if"])
+        result = subprocess.run(["bash", "-e", "-c", credential_step["run"]], env={**os.environ, "NVD_API_KEY": ""}, capture_output=True, check=False)
         self.assertNotEqual(0, result.returncode)
+        result = subprocess.run(["bash", "-e", "-c", credential_step["run"]], env={**os.environ, "NVD_API_KEY": "test-key-never-printed"}, capture_output=True, check=False)
+        self.assertEqual(0, result.returncode)
+        self.assertNotIn(b"test-key-never-printed", result.stdout + result.stderr)
         self.assertIn("env.NVD_API_KEY != ''", self.steps["dependency"]["if"])
         self.assertIn("publication is blocked", self.steps["summary"]["env"]["DEPENDENCY_REASON"])
 
@@ -139,7 +143,7 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_dependency_cache_reuses_only_engine_scoped_advisories_before_required_scan(self):
         cache = self.steps["dependency-cache"]
-        self.assertEqual("actions/cache@v4", cache["uses"])
+        self.assertEqual("actions/cache@v5", cache["uses"])
         self.assertEqual(self.steps["dependency"]["if"], cache["if"])
         self.assertEqual(".owasp-cache", cache["with"]["path"])
         self.assertEqual(
@@ -179,6 +183,33 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertEqual("./.github/workflows/java-ci.yml", hub["jobs"]["java-ci"]["uses"])
         self.assertIn("workflow_call", self.workflow["on"])
         self.assertEqual({"full_validation"}, set(hub["on"]["workflow_dispatch"]["inputs"]))
+
+    def test_claude_review_requires_manual_dispatch_and_a_validated_pr_number(self):
+        workflow = load_workflow("claude-code-review.yml")
+        self.assertEqual({"workflow_dispatch"}, set(workflow["on"]))
+        self.assertTrue(workflow["on"]["workflow_dispatch"]["inputs"]["pull_request_number"]["required"])
+        steps = {step.get("id"): step for step in workflow["jobs"]["claude-review"]["steps"] if step.get("id")}
+        self.assertIn("steps.requested-pr.outputs.number", steps["claude-review"]["with"]["prompt"])
+        self.assertNotIn("github.event.pull_request.number", steps["claude-review"]["with"]["prompt"])
+        for number in ("37", "", "0", "001", "-1", "1.5", "1; touch injected"):
+            with self.subTest(number=number), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                command = root / "gh"
+                command.write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$CALLS"\necho 37\n')
+                command.chmod(0o755)
+                output = root / "output"
+                result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", steps["requested-pr"]["run"]], cwd=root,
+                                        env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "PR_NUMBER": number,
+                                             "GH_REPO": "owner/repo", "CALLS": str(root / "calls"), "GITHUB_OUTPUT": str(output)},
+                                        capture_output=True, text=True, check=False)
+                if number == "37":
+                    self.assertEqual(0, result.returncode)
+                    self.assertEqual("number=37\n", output.read_text())
+                    self.assertIn("37", (root / "calls").read_text().splitlines())
+                else:
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertFalse((root / "calls").exists())
+                    self.assertFalse(output.exists())
 
     def test_postgres_service_is_ephemeral_loopback_and_linux_only(self):
         service = self.build["services"]["postgres"]

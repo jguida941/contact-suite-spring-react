@@ -6,8 +6,8 @@ const labels = {
   spotbugs: 'SpotBugs', dependencyCheck: 'Dependency security',
 };
 const states = {
-  passed: 'Passed', failed: 'Step failed', skipped: 'Skipped', cancelled: 'Cancelled',
-  error: 'Report error', reported: 'Report available', unavailable: 'Unavailable',
+  passed: '✅ Passed', failed: '❌ Failed', skipped: '🟡 Skipped', cancelled: '⏹️ Cancelled',
+  error: '❌ Report error', reported: 'ℹ️ Report available', unavailable: '⚪ Unavailable',
 };
 const severityDotColor = {
   critical: '#f87171', high: '#fb923c', medium: '#facc15', low: '#34d399',

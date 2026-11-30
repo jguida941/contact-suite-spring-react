@@ -40,21 +40,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Cache Maven repository
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -62,16 +62,19 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Install Schemathesis and dependencies
+        id: install
         run: |
-          pip install schemathesis pyyaml
+          python -m pip install 'schemathesis==4.34.4' 'PyYAML==6.0.4'
           schemathesis --version
 
       # Build the app; Java CI owns unit, integration, and quality gates independently
       - name: Build application
+        id: build
         run: mvn -B -DskipTests package
 
       # Start the Spring Boot app in the background
       - name: Start Spring Boot app
+        id: start
         env:
           # Required: BCrypt hash for disabled system user (Flyway migration placeholder).
           # Set this as a GitHub repository secret.
@@ -96,6 +99,7 @@ jobs:
 
       # Wait for the app to be ready
       - name: Wait for app startup
+        id: ready
         run: |
           echo "Waiting for app to start..."
           for i in {1..60}; do
@@ -113,6 +117,7 @@ jobs:
 
       # Export OpenAPI spec for ZAP and artifact archiving
       - name: Export OpenAPI spec
+        id: schema
         run: |
           mkdir -p target/openapi
           curl -s http://localhost:8080/v3/api-docs > target/openapi/openapi.json
@@ -124,37 +129,39 @@ jobs:
       # Run Schemathesis API fuzzing
       - name: Run API fuzzing
         id: fuzzing
+        timeout-minutes: 16
         run: |
           echo "Running Schemathesis against OpenAPI spec..."
-          set +e  # Don't exit on error so we can capture the result
-
-          # Note: Schemathesis v4+ removed many options:
-          # - --base-url (now inferred from spec URL)
-          # - --hypothesis-* options
-          # - --junit-xml (removed in v4+, just capture stdout instead)
-          # NOT using content_type_conformance: malformed URLs (invalid Unicode) fail at
-          # Tomcat's connector level BEFORE reaching JsonErrorReportValve, returning HTML.
-          # JsonErrorReportValve now sets explicit Content-Length to avoid chunked encoding
-          # issues with malformed URLs. See ADR-0022 for details.
-          #
-          # Request timeout set to 10s to handle slow auth endpoints (BCrypt hashing is
-          # intentionally slow). Without this, rapid fuzz requests cause "Read timed out"
-          # network errors that fail the job even though the API is working correctly.
-          schemathesis run \
+          mkdir -p target/schemathesis-reports
+          # v4 measures request timeouts in seconds and supports JUnit through --report.
+          # Preserve both selected checks and all default generation phases/modes.
+          # Ten seconds accommodates BCrypt endpoints without allowing a stalled request
+          # to wait 10,000 seconds. See the upstream v3-to-v4 migration guide.
+          set +e  # Capture the scanner's exit code through tee, then propagate it below.
+          # Exit 124 is an incomplete scan, leaving time for cleanup and reports
+          # inside the 20-minute job budget. The native success budget is not used.
+          timeout --signal=TERM --kill-after=30s 15m schemathesis run \
             http://localhost:8080/v3/api-docs \
-            --checks not_a_server_error \
-            --checks response_schema_conformance \
-            --request-timeout 10000 \
+            --checks not_a_server_error,response_schema_conformance \
+            --request-timeout 10.0 \
+            --report junit,ndjson \
+            --report-dir target/schemathesis-reports \
+            --report-junit-path target/schemathesis-reports/junit.xml \
+            --report-ndjson-path target/schemathesis-reports/events.ndjson \
             2>&1 | tee target/schemathesis-output.txt
-
-          FUZZING_EXIT_CODE=${PIPESTATUS[0]}
-          echo "fuzzing_exit_code=$FUZZING_EXIT_CODE" >> $GITHUB_OUTPUT
-
-          if [ $FUZZING_EXIT_CODE -eq 0 ]; then
-            echo "::notice::API fuzzing passed - no issues found"
-          else
-            echo "::error::API fuzzing found issues (exit code: $FUZZING_EXIT_CODE)"
+          pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          FUZZING_EXIT_CODE=${pipeline_status[0]}
+          echo "fuzzing_exit_code=$FUZZING_EXIT_CODE" >> "$GITHUB_OUTPUT"
+          if [ "${pipeline_status[1]}" -ne 0 ]; then
+            echo '::error::Could not preserve the Schemathesis console report.'
+            exit "${pipeline_status[1]}"
           fi
+          if [ "$FUZZING_EXIT_CODE" -eq 0 ] && [ ! -s target/schemathesis-reports/junit.xml ]; then
+            echo '::error::Schemathesis returned success without its required JUnit report.'
+            exit 1
+          fi
+          exit "$FUZZING_EXIT_CODE"
 
       # Stop the app
       - name: Stop Spring Boot app
@@ -171,7 +178,7 @@ jobs:
       # Upload OpenAPI spec as artifact (for ZAP and other tools)
       - name: Upload OpenAPI spec artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: openapi-spec
           path: target/openapi/
@@ -180,18 +187,21 @@ jobs:
       # Upload fuzzing results
       - name: Upload fuzzing results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: api-fuzzing-results
           path: |
             target/schemathesis-output.txt
+            target/schemathesis-reports/junit.xml
+            target/schemathesis-reports/events.ndjson
             app.log
           if-no-files-found: ignore
+          retention-days: 7
 
       # Upload app logs on failure for debugging
       - name: Upload app logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: app-logs-failure
           path: app.log
@@ -200,26 +210,13 @@ jobs:
       # Publish summary to GitHub Actions
       - name: Publish fuzzing summary
         if: always()
-        run: |
-          echo "## API Fuzzing Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          if [ "${{ steps.fuzzing.outputs.fuzzing_exit_code }}" == "0" ]; then
-            echo "### Status: Passed" >> $GITHUB_STEP_SUMMARY
-            echo "No 5xx errors or schema violations detected." >> $GITHUB_STEP_SUMMARY
-          else
-            echo "### Status: Issues Found" >> $GITHUB_STEP_SUMMARY
-            echo "API fuzzing detected potential issues. Review the artifacts for details." >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Artifacts" >> $GITHUB_STEP_SUMMARY
-          echo "- \`openapi-spec\`: OpenAPI specification (JSON/YAML) for ZAP and other tools" >> $GITHUB_STEP_SUMMARY
-          echo "- \`api-fuzzing-results\`: Schemathesis output and JUnit XML results" >> $GITHUB_STEP_SUMMARY
-
-      # Fail the job if fuzzing found issues
-      - name: Check fuzzing results
-        if: steps.fuzzing.outputs.fuzzing_exit_code != '0'
-        run: |
-          echo "API fuzzing found issues. See artifacts for details."
-          exit 1
+        env:
+          FUZZING_OUTCOME: ${{ steps.fuzzing.outcome }}
+          FUZZING_EXIT_CODE: ${{ steps.fuzzing.outputs.fuzzing_exit_code }}
+          RUN_CANCELLED: ${{ job.status == 'cancelled' }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          START_OUTCOME: ${{ steps.start.outcome }}
+          READY_OUTCOME: ${{ steps.ready.outcome }}
+          SCHEMA_OUTCOME: ${{ steps.schema.outcome }}
+        run: python scripts/api_fuzzing_summary.py

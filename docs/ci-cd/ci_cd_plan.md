@@ -59,19 +59,21 @@ Use [the current pipeline](pipeline.md), [quality-report definitions](quality-re
 ---
 
 ## Phase 8 - Dynamic Security Testing ✅
-1. ✅ Add OWASP ZAP baseline/API scan in CI against a running test instance (fail on high/critical findings).
+1. ✅ Add OWASP ZAP baseline/API scan in CI against a running test instance (enforce rules configured as FAIL).
    - `.github/workflows/zap-scan.yml` runs both baseline and API scans.
    - Uses PostgreSQL service container for realistic testing.
    - Configurable via `.zap/rules.tsv` to manage alert thresholds.
-2. ✅ Publish ZAP reports as artifacts for triage.
+2. ✅ Publish ZAP reports and API-scan completion metadata as artifacts for triage.
+   - WARN findings remain visible; incomplete scans and configured FAIL findings fail CI.
+   - The API action has a 20-minute deadline and a verified 10-second request timeout.
 
 ## Phase 9 - API Fuzzing ✅
 1. ✅ Add Schemathesis in CI against the OpenAPI spec; fail on 5xx or schema violations.
    - `.github/workflows/api-fuzzing.yml` runs Schemathesis after app startup.
    - Exports OpenAPI spec as artifact for ZAP integration in Phase 8.
-   - Publishes JUnit XML results and summary to GitHub Actions.
+   - Publishes JUnit XML results, incremental NDJSON events, and an outcome-aware summary.
 2. ✅ Fuzzing runs on ubuntu-latest with 20-minute timeout to keep CI reasonable.
-   - Uses `--max-examples 50` and `--workers 1` for speed.
+   - Preserves all default phases and generation modes, with a 15-minute process deadline that fails incomplete runs.
    - Local testing available via `scripts/api_fuzzing.py`.
 3. ✅ Workflow hardened (CodeRabbit review):
    - Explicit `pyyaml` installation for reliable YAML export.

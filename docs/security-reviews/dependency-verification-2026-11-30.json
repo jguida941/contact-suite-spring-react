@@ -1,0 +1,794 @@
+{
+  "observed_at": "2026-11-30T21:15:42.747125238Z",
+  "source_revision": "fa9691fc3fd75f38c95e15a0f15b0a4544e42c1e",
+  "tested_merge_revision": "d7160983527cc74166da00b79f1ef3d689a71bf6",
+  "workflow_run": "https://github.com/jguida941/contact-suite-spring-react/actions/runs/46509994293",
+  "job_id": 142170413124,
+  "artifact_id": 15425090805,
+  "artifact_sha256": "9519e6e55eb51bed3fedab3291f12463185f2cd44e1e9e0d02f61d85a96f933f",
+  "report_sha256": "69f6e4be21780fac0e07088a71f52325d02ba67f3de9a86bc1525981ddc8b42f",
+  "scanner": "13.0.0",
+  "data_sources": [
+    {
+      "name": "NVD API Last Checked",
+      "timestamp": "2026-11-30T21:15:29Z"
+    },
+    {
+      "name": "NVD API Last Modified",
+      "timestamp": "2026-11-30T20:55:31Z"
+    }
+  ],
+  "dependency_records_scanned": 111,
+  "affected_dependency_records": 0,
+  "advisory_matches": 0,
+  "unique_advisory_ids": 0,
+  "reported_analysis_exceptions": 0,
+  "suppressed_advisory_matches": 0,
+  "scope": {
+    "test_dependencies_included": true,
+    "nvd_analyzer": "completed",
+    "retirejs_analyzer": "completed",
+    "ossindex_analyzer": "disabled: no Sonatype token",
+    "suppression_entries": 0
+  },
+  "interpretation": "The completed scan found zero advisory matches in this inventory at the recorded database freshness. This does not establish absence of all application vulnerabilities or coverage by the unavailable supplementary OSSIndex source.",
+  "components": [
+    {
+      "component": "HdrHistogram-2.2.2.jar",
+      "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+      "packages": [
+        "pkg:maven/org.hdrhistogram/HdrHistogram@2.2.2"
+      ]
+    },
+    {
+      "component": "HikariCP-7.0.2.jar",
+      "sha256": "f1e612fa27345be3107a85431e8a8aeb205c15364ab2f2d411e40a9d7bb08095",
+      "packages": [
+        "pkg:maven/com.zaxxer/HikariCP@7.0.2"
+      ]
+    },
+    {
+      "component": "LatencyUtils-2.0.3.jar",
+      "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
+      "packages": [
+        "pkg:maven/org.latencyutils/LatencyUtils@2.0.3"
+      ]
+    },
+    {
+      "component": "accessors-smart-2.6.1.jar",
+      "sha256": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694",
+      "packages": [
+        "pkg:maven/net.minidev/accessors-smart@2.6.1"
+      ]
+    },
+    {
+      "component": "android-json-0.0.20131108.vaadin1.jar",
+      "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79",
+      "packages": [
+        "pkg:maven/com.vaadin.external.google/android-json@0.0.20131108.vaadin1"
+      ]
+    },
+    {
+      "component": "angus-activation-2.0.3.jar",
+      "sha256": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7",
+      "packages": [
+        "pkg:maven/org.eclipse.angus/angus-activation@2.0.3"
+      ]
+    },
+    {
+      "component": "antlr4-runtime-4.13.2.jar",
+      "sha256": "dd3e8a13a2d669bf84fb8d834de35ce4875f27157698d206241ec8488aadcaf7",
+      "packages": [
+        "pkg:maven/org.antlr/antlr4-runtime@4.13.2"
+      ]
+    },
+    {
+      "component": "apiguardian-api-1.1.2.jar",
+      "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+      "packages": [
+        "pkg:maven/org.apiguardian/apiguardian-api@1.1.2"
+      ]
+    },
+    {
+      "component": "asm-9.11.1.jar",
+      "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c",
+      "packages": [
+        "pkg:maven/org.ow2.asm/asm@9.11.1"
+      ]
+    },
+    {
+      "component": "aspectjweaver-1.9.27.jar",
+      "sha256": "d8f63b252500ba50ec201a2e9fd1de74603e46c9537896b9b0b4cf14b22dbfa5",
+      "packages": [
+        "pkg:maven/org.aspectj/aspectjweaver@1.9.27"
+      ]
+    },
+    {
+      "component": "assertj-core-3.27.7.jar",
+      "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f",
+      "packages": [
+        "pkg:maven/org.assertj/assertj-core@3.27.7"
+      ]
+    },
+    {
+      "component": "awaitility-4.3.0.jar",
+      "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b",
+      "packages": [
+        "pkg:maven/org.awaitility/awaitility@4.3.0"
+      ]
+    },
+    {
+      "component": "bucket4j-core-8.10.1.jar",
+      "sha256": "c274208e4961855e8e341bcb74434af8771ce98a494aec48997028efeb4909f2",
+      "packages": [
+        "pkg:maven/com.bucket4j/bucket4j-core@8.10.1"
+      ]
+    },
+    {
+      "component": "byte-buddy-1.17.8.jar",
+      "sha256": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1",
+      "packages": [
+        "pkg:maven/net.bytebuddy/byte-buddy@1.17.8"
+      ]
+    },
+    {
+      "component": "byte-buddy-agent-1.17.8.jar",
+      "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f",
+      "packages": [
+        "pkg:maven/net.bytebuddy/byte-buddy-agent@1.17.8"
+      ]
+    },
+    {
+      "component": "caffeine-3.2.3.jar",
+      "sha256": "ca70c90a5d1ce1511880ce9c93d4ad22108f61111d3daf91eb52762b571bd179",
+      "packages": [
+        "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.2.3"
+      ]
+    },
+    {
+      "component": "checker-qual-3.55.1.jar",
+      "sha256": "857658c8bdcbff794949a8d9922f88d63ee3751c203c7cd7d21ea97f9e745288",
+      "packages": [
+        "pkg:maven/org.checkerframework/checker-qual@3.55.1"
+      ]
+    },
+    {
+      "component": "classmate-1.7.3.jar",
+      "sha256": "75fbda45456f123fb6e2028a6189442d8d0730b357adce4c0a6d7e789f70669b",
+      "packages": [
+        "pkg:maven/com.fasterxml/classmate@1.7.3"
+      ]
+    },
+    {
+      "component": "commons-codec-1.19.0.jar",
+      "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
+      "packages": [
+        "pkg:maven/commons-codec/commons-codec@1.19.0"
+      ]
+    },
+    {
+      "component": "commons-compress-1.28.0.jar",
+      "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+      "packages": [
+        "pkg:maven/org.apache.commons/commons-compress@1.28.0"
+      ]
+    },
+    {
+      "component": "commons-io-2.20.0.jar",
+      "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+      "packages": [
+        "pkg:maven/commons-io/commons-io@2.20.0"
+      ]
+    },
+    {
+      "component": "commons-lang3-3.20.0.jar",
+      "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+      "packages": [
+        "pkg:maven/org.apache.commons/commons-lang3@3.20.0"
+      ]
+    },
+    {
+      "component": "commons-logging-1.3.6.jar",
+      "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
+      "packages": [
+        "pkg:maven/commons-logging/commons-logging@1.3.6"
+      ]
+    },
+    {
+      "component": "error_prone_annotations-2.43.0.jar",
+      "sha256": "48272e75c16e1f7bdc7bd19529ccacd5ee170404701d7f5a23441bb5847957f5",
+      "packages": [
+        "pkg:maven/com.google.errorprone/error_prone_annotations@2.43.0"
+      ]
+    },
+    {
+      "component": "flyway-core-11.14.1.jar",
+      "sha256": "45148edbcb55016418ff1ef7ecca3331b55f5216b3af4bd2db40063904db3715",
+      "packages": [
+        "pkg:maven/org.flywaydb/flyway-core@11.14.1"
+      ]
+    },
+    {
+      "component": "flyway-database-postgresql-11.14.1.jar",
+      "sha256": "d7142273706f225e6890ff971f0c8ccc4e7fe253ab6ab9f20556b155c68bca8a",
+      "packages": [
+        "pkg:maven/org.flywaydb/flyway-database-postgresql@11.14.1"
+      ]
+    },
+    {
+      "component": "h2-2.4.240.jar",
+      "sha256": "29b70e427cc1c40cdc376283adbb0cc62853073797bb5fe5761f81fe73d57ce0",
+      "packages": [
+        "pkg:maven/com.h2database/h2@2.4.240"
+      ]
+    },
+    {
+      "component": "h2-2.4.240.jar: data.zip: table.js",
+      "sha256": "968e1c570a30b2383db9fc67150ac924df171fe587c44996bdd08f2f14b7a017",
+      "packages": []
+    },
+    {
+      "component": "h2-2.4.240.jar: data.zip: tree.js",
+      "sha256": "9f933afa133f72bd51e7904e54792418ed1595e35005e48b72af1f7fbccd8963",
+      "packages": []
+    },
+    {
+      "component": "hamcrest-3.0.jar",
+      "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc",
+      "packages": [
+        "pkg:maven/org.hamcrest/hamcrest@3.0"
+      ]
+    },
+    {
+      "component": "hibernate-core-7.2.25.Final.jar",
+      "sha256": "c60a5a49b6c7aa2ee43831ab82b1d43ab64c7ffed20c654e1eb31496f8ea65ef",
+      "packages": [
+        "pkg:maven/org.hibernate.orm/hibernate-core@7.2.25.Final"
+      ]
+    },
+    {
+      "component": "hibernate-models-1.0.1.jar",
+      "sha256": "bdb42c4979001742ebc098f3b206dd1057dc93be55c50a31c3f027d3eed06412",
+      "packages": [
+        "pkg:maven/org.hibernate.models/hibernate-models@1.0.1"
+      ]
+    },
+    {
+      "component": "hibernate-validator-9.0.3.Final.jar",
+      "sha256": "dcf2f138788f54130745372ac483dfc05392a08477269a9e248c49a60889b3c0",
+      "packages": [
+        "pkg:maven/org.hibernate.validator/hibernate-validator@9.0.3.Final"
+      ]
+    },
+    {
+      "component": "istack-commons-runtime-4.1.2.jar",
+      "sha256": "7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee",
+      "packages": [
+        "pkg:maven/com.sun.istack/istack-commons-runtime@4.1.2"
+      ]
+    },
+    {
+      "component": "jackson-annotations-2.21.jar",
+      "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21"
+      ]
+    },
+    {
+      "component": "jackson-core-2.21.9.jar",
+      "sha256": "755ce7fe06e54a8d61ce52f91d39324da17a854ff8debbb0c553912a8c304a00",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.21.9"
+      ]
+    },
+    {
+      "component": "jackson-core-3.1.9.jar",
+      "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6",
+      "packages": [
+        "pkg:maven/tools.jackson.core/jackson-core@3.1.9"
+      ]
+    },
+    {
+      "component": "jackson-databind-2.21.9.jar",
+      "sha256": "ab80cc1fca4635a0bfc2406b0abe147cf2407f94fbba9d2d1e04827c96721904",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.21.9"
+      ]
+    },
+    {
+      "component": "jackson-databind-3.1.9.jar",
+      "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229",
+      "packages": [
+        "pkg:maven/tools.jackson.core/jackson-databind@3.1.9"
+      ]
+    },
+    {
+      "component": "jackson-dataformat-yaml-2.21.9.jar",
+      "sha256": "570d04eae917b1471c6950ccdee7f7d177b01e907ed63b88928c8a2ea9ac3b72",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.21.9"
+      ]
+    },
+    {
+      "component": "jackson-datatype-jdk8-2.21.9.jar",
+      "sha256": "b567dea4d62001489c5f94ba5b8f6b10142337052b260aab48478442050ea445",
+      "packages": [
+        "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.21.9"
+      ]
+    },
+    {
+      "component": "jakarta.activation-api-2.1.4.jar",
+      "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004",
+      "packages": [
+        "pkg:maven/jakarta.activation/jakarta.activation-api@2.1.4"
+      ]
+    },
+    {
+      "component": "jakarta.annotation-api-3.0.0.jar",
+      "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2",
+      "packages": [
+        "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0"
+      ]
+    },
+    {
+      "component": "jakarta.inject-api-2.0.1.jar",
+      "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
+      "packages": [
+        "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1"
+      ]
+    },
+    {
+      "component": "jakarta.persistence-api-3.2.0.jar",
+      "sha256": "be8a26b0e75c84c1b7600f759256fbc68d60333d89ec0ce3f784fc3ffa09aa8c",
+      "packages": [
+        "pkg:maven/jakarta.persistence/jakarta.persistence-api@3.2.0"
+      ]
+    },
+    {
+      "component": "jakarta.transaction-api-2.0.1.jar",
+      "sha256": "50c0a7c760c13ae6c042acf182b28f0047413db95b4636fb8879bcffab5ba875",
+      "packages": [
+        "pkg:maven/jakarta.transaction/jakarta.transaction-api@2.0.1"
+      ]
+    },
+    {
+      "component": "jakarta.validation-api-3.1.1.jar",
+      "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab",
+      "packages": [
+        "pkg:maven/jakarta.validation/jakarta.validation-api@3.1.1"
+      ]
+    },
+    {
+      "component": "jakarta.xml.bind-api-4.0.5.jar",
+      "sha256": "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216",
+      "packages": [
+        "pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5"
+      ]
+    },
+    {
+      "component": "jaxb-core-4.0.9.jar",
+      "sha256": "6b014df25d22c8446cc2df0a378c5b2137747f197a731d99eb24c756b26f7e8d",
+      "packages": [
+        "pkg:maven/org.glassfish.jaxb/jaxb-core@4.0.9"
+      ]
+    },
+    {
+      "component": "jaxb-runtime-4.0.9.jar",
+      "sha256": "93e09b7316b6af68d6e2083e4c297daf28e8957f45d725077af812c0b12c39ab",
+      "packages": [
+        "pkg:maven/org.glassfish.jaxb/jaxb-runtime@4.0.9"
+      ]
+    },
+    {
+      "component": "jboss-logging-3.6.3.Final.jar",
+      "sha256": "7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366",
+      "packages": [
+        "pkg:maven/org.jboss.logging/jboss-logging@3.6.3.Final"
+      ]
+    },
+    {
+      "component": "jjwt-api-0.13.0.jar",
+      "sha256": "5af8a971c7215acb6c3708794a3912c56eb7066ca3b1ee73f87988c9e0d6c067",
+      "packages": [
+        "pkg:maven/io.jsonwebtoken/jjwt-api@0.13.0"
+      ]
+    },
+    {
+      "component": "jjwt-impl-0.13.0.jar",
+      "sha256": "b351baaa302889a416e83683f110948017cee671303262522d4ba477688ca89f",
+      "packages": [
+        "pkg:maven/io.jsonwebtoken/jjwt-impl@0.13.0"
+      ]
+    },
+    {
+      "component": "jjwt-jackson-0.13.0.jar",
+      "sha256": "e5ca43b49deca1ad818b2572f0af4d902370205089bdcd15d5dbb6095d17416b",
+      "packages": [
+        "pkg:maven/io.jsonwebtoken/jjwt-jackson@0.13.0"
+      ]
+    },
+    {
+      "component": "json-path-2.10.0.jar",
+      "sha256": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a",
+      "packages": [
+        "pkg:maven/com.jayway.jsonpath/json-path@2.10.0"
+      ]
+    },
+    {
+      "component": "json-smart-2.6.1.jar",
+      "sha256": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e",
+      "packages": [
+        "pkg:maven/net.minidev/json-smart@2.6.1"
+      ]
+    },
+    {
+      "component": "jsonassert-1.5.3.jar",
+      "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba",
+      "packages": [
+        "pkg:maven/org.skyscreamer/jsonassert@1.5.3"
+      ]
+    },
+    {
+      "component": "jspecify-1.0.1.jar",
+      "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+      "packages": [
+        "pkg:maven/org.jspecify/jspecify@1.0.1"
+      ]
+    },
+    {
+      "component": "jsr305-3.0.2.jar",
+      "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+      "packages": [
+        "pkg:maven/com.google.code.findbugs/jsr305@3.0.2"
+      ]
+    },
+    {
+      "component": "jul-to-slf4j-2.0.20.jar",
+      "sha256": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976",
+      "packages": [
+        "pkg:maven/org.slf4j/jul-to-slf4j@2.0.20"
+      ]
+    },
+    {
+      "component": "junit-jupiter-6.0.3.jar",
+      "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3",
+      "packages": [
+        "pkg:maven/org.junit.jupiter/junit-jupiter@6.0.3"
+      ]
+    },
+    {
+      "component": "junit-jupiter-api-6.0.3.jar",
+      "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c",
+      "packages": [
+        "pkg:maven/org.junit.jupiter/junit-jupiter-api@6.0.3"
+      ]
+    },
+    {
+      "component": "junit-jupiter-engine-6.0.3.jar",
+      "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0",
+      "packages": [
+        "pkg:maven/org.junit.jupiter/junit-jupiter-engine@6.0.3"
+      ]
+    },
+    {
+      "component": "junit-jupiter-params-6.0.3.jar",
+      "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5",
+      "packages": [
+        "pkg:maven/org.junit.jupiter/junit-jupiter-params@6.0.3"
+      ]
+    },
+    {
+      "component": "junit-platform-engine-6.0.3.jar",
+      "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947",
+      "packages": [
+        "pkg:maven/org.junit.platform/junit-platform-engine@6.0.3"
+      ]
+    },
+    {
+      "component": "log4j-api-2.25.5.jar",
+      "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+      "packages": [
+        "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5"
+      ]
+    },
+    {
+      "component": "logback-core-1.5.38.jar",
+      "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883",
+      "packages": [
+        "pkg:maven/ch.qos.logback/logback-core@1.5.38"
+      ]
+    },
+    {
+      "component": "logstash-logback-encoder-9.0.jar",
+      "sha256": "6b4b1157dcd4fdb59ce74d48330a08988725420f2fac2d882200c0cb3ffe0a7d",
+      "packages": [
+        "pkg:maven/net.logstash.logback/logstash-logback-encoder@9.0"
+      ]
+    },
+    {
+      "component": "micrometer-commons-1.16.9.jar",
+      "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5",
+      "packages": [
+        "pkg:maven/io.micrometer/micrometer-commons@1.16.9"
+      ]
+    },
+    {
+      "component": "micrometer-core-1.16.9.jar",
+      "sha256": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2",
+      "packages": [
+        "pkg:maven/io.micrometer/micrometer-core@1.16.9"
+      ]
+    },
+    {
+      "component": "micrometer-jakarta9-1.16.9.jar",
+      "sha256": "9a6ea8ce8fad182d961469134e99881d3630037a142deff3292f7df87bf5c15f",
+      "packages": [
+        "pkg:maven/io.micrometer/micrometer-jakarta9@1.16.9"
+      ]
+    },
+    {
+      "component": "micrometer-observation-1.16.9.jar",
+      "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982",
+      "packages": [
+        "pkg:maven/io.micrometer/micrometer-observation@1.16.9"
+      ]
+    },
+    {
+      "component": "micrometer-registry-prometheus-1.16.9.jar",
+      "sha256": "9d0e646098fb45584e9caa1470dfbc08490724d0a039d5e269d11b6b83d81c3b",
+      "packages": [
+        "pkg:maven/io.micrometer/micrometer-registry-prometheus@1.16.9"
+      ]
+    },
+    {
+      "component": "mockito-core-5.20.0.jar",
+      "sha256": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374",
+      "packages": [
+        "pkg:maven/org.mockito/mockito-core@5.20.0"
+      ]
+    },
+    {
+      "component": "mockito-junit-jupiter-5.20.0.jar",
+      "sha256": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e",
+      "packages": [
+        "pkg:maven/org.mockito/mockito-junit-jupiter@5.20.0"
+      ]
+    },
+    {
+      "component": "objenesis-3.3.jar",
+      "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
+      "packages": [
+        "pkg:maven/org.objenesis/objenesis@3.3"
+      ]
+    },
+    {
+      "component": "opentest4j-1.3.0.jar",
+      "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+      "packages": [
+        "pkg:maven/org.opentest4j/opentest4j@1.3.0"
+      ]
+    },
+    {
+      "component": "postgresql-42.7.15.jar",
+      "sha256": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881",
+      "packages": [
+        "pkg:maven/org.postgresql/postgresql@42.7.15"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-config-1.4.3.jar",
+      "sha256": "3da2d5f0123af9e313bcf26f04c1248afeacd1b0d5c3a35f220034604ac0ec47",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-config@1.4.3"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-core-1.4.3.jar",
+      "sha256": "7ecd546d5238e3d3f5f312f580eaaab10cb05d147597978ab90b78080cc58255",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-core@1.4.3"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-exposition-formats-1.4.3.jar",
+      "sha256": "502ad6b37c44b1a6311f6070a18fc921ffa2e26abb43eaaaf7626aa1b97984b6",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-exposition-formats@1.4.3"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-exposition-textformats-1.4.3.jar",
+      "sha256": "4aeee30d937ae5baf34ca9daced0f84400ec0f034e7beaa8331d9c519d84e3d7",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-exposition-textformats@1.4.3"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-model-1.4.3.jar",
+      "sha256": "bc3f1825014a14006626086ea779b62893e647e71d1eab075c0bb65057c245f8",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-model@1.4.3"
+      ]
+    },
+    {
+      "component": "prometheus-metrics-tracer-common-1.4.3.jar",
+      "sha256": "b816aaf84e45d591e5f66c5b94c7a789dedf2d705e5bf3eec2ae8730f76c68cd",
+      "packages": [
+        "pkg:maven/io.prometheus/prometheus-metrics-tracer-common@1.4.3"
+      ]
+    },
+    {
+      "component": "slf4j-api-2.0.20.jar",
+      "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+      "packages": [
+        "pkg:maven/org.slf4j/slf4j-api@2.0.20"
+      ]
+    },
+    {
+      "component": "snakeyaml-2.5.jar",
+      "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+      "packages": [
+        "pkg:maven/org.yaml/snakeyaml@2.5"
+      ]
+    },
+    {
+      "component": "spotbugs-annotations-4.9.8.jar",
+      "sha256": "6f69d6fe9c55a54dcb30e87d8fa2d5f52246af50d7a3445246d9539ef221be1c",
+      "packages": [
+        "pkg:maven/com.github.spotbugs/spotbugs-annotations@4.9.8"
+      ]
+    },
+    {
+      "component": "spring-boot-sql-4.0.10.jar",
+      "sha256": "d91b443089215899f05de2fe85d2d854a78bc117b662562b6c37cd43024fe9c4",
+      "packages": [
+        "pkg:maven/org.springframework.boot/spring-boot-sql@4.0.10"
+      ]
+    },
+    {
+      "component": "spring-boot-web-server-4.0.10.jar",
+      "sha256": "0385bd298cd3653658daa38532bd5eb293566170ffdc370974bd16847699ad82",
+      "packages": [
+        "pkg:maven/org.springframework.boot/spring-boot-web-server@4.0.10"
+      ]
+    },
+    {
+      "component": "spring-core-7.0.11.jar",
+      "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26",
+      "packages": [
+        "pkg:maven/org.springframework/spring-core@7.0.11"
+      ]
+    },
+    {
+      "component": "spring-data-commons-4.0.9.jar",
+      "sha256": "097b2910db2801722f8068e648fb994964312042230235e4f8c24da990e52f1d",
+      "packages": [
+        "pkg:maven/org.springframework.data/spring-data-commons@4.0.9"
+      ]
+    },
+    {
+      "component": "spring-data-jpa-4.0.9.jar",
+      "sha256": "e7a4424d59503af8a8bf9f50e6850821cc30e4b445c768ce733dcefc827248c7",
+      "packages": [
+        "pkg:maven/org.springframework.data/spring-data-jpa@4.0.9"
+      ]
+    },
+    {
+      "component": "spring-security-core-7.0.9.jar",
+      "sha256": "0f4469ed469d6c90eeb18fe4a299b263ae2ead84393a05ec7be32b8807f959ff",
+      "packages": [
+        "pkg:maven/org.springframework.security/spring-security-core@7.0.9"
+      ]
+    },
+    {
+      "component": "spring-security-web-7.0.9.jar: spring-security-webauthn.js",
+      "sha256": "044a2b8d7e995bff815565678631a2d3a5cc0aa96ef8ac35cfacb579307f77a9",
+      "packages": []
+    },
+    {
+      "component": "springdoc-openapi-starter-common-3.0.3.jar",
+      "sha256": "a0b5a6a5384b4a36718fd7a69efbd48311fd5f404c96ce286a6c285c5d0038e6",
+      "packages": [
+        "pkg:maven/org.springdoc/springdoc-openapi-starter-common@3.0.3"
+      ]
+    },
+    {
+      "component": "springdoc-openapi-starter-webmvc-api-3.0.3.jar",
+      "sha256": "c7e0221797240037eaf20c834f2d03fabec3f26051bd7052be8bf169f2c02876",
+      "packages": [
+        "pkg:maven/org.springdoc/springdoc-openapi-starter-webmvc-api@3.0.3"
+      ]
+    },
+    {
+      "component": "springdoc-openapi-starter-webmvc-ui-3.0.3.jar",
+      "sha256": "cdb30a903b5f98eb751f59614f38f807418f1efba639f6ede0b06de35449b8d2",
+      "packages": [
+        "pkg:maven/org.springdoc/springdoc-openapi-starter-webmvc-ui@3.0.3"
+      ]
+    },
+    {
+      "component": "swagger-core-jakarta-2.2.47.jar",
+      "sha256": "e63b78c1e5b049e6670ca9bb43c3f35cf362ecc08ac59a783994a6a732a7d7eb",
+      "packages": [
+        "pkg:maven/io.swagger.core.v3/swagger-core-jakarta@2.2.47"
+      ]
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar",
+      "sha256": "12aa334cf5b1d5e97820be2135b3d13e6cfebf79ead63697d599474d93c25a7d",
+      "packages": [
+        "pkg:maven/org.webjars/swagger-ui@5.36.0"
+      ]
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: oauth2-redirect.js",
+      "sha256": "a5c8a34e09e49737382cc5019446eec7c3db3461963fc5bfe448361d3c5549e9",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-initializer.js",
+      "sha256": "a895034f24f12d7cd81ec47c98da4f15721d9d9a8d2405f22f21704821f81d02",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-ui-bundle.js",
+      "sha256": "b164c5a22535e40dae08c00271674a67e437ec195098c55fcedf8ffac7ac3c88",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-ui-es-bundle-core.js",
+      "sha256": "90bf65e1f7445b69e07f83fc4f6a9a891f9ba387a7e4c50434c986c2713f40c1",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-ui-es-bundle.js",
+      "sha256": "db5966c52032af9bcac817121cc5e25889c1fa5ea31125e51b490efb9a9f72cf",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-ui-standalone-preset.js",
+      "sha256": "5243d492e14505e0cab87ac8b0195d0e615943e651743b2b698450a46eb470be",
+      "packages": []
+    },
+    {
+      "component": "swagger-ui-5.36.0.jar: swagger-ui.js",
+      "sha256": "5456744753b5400547a7cd6d402d1657f51569e3e160f2dcd527e53a34cb6a13",
+      "packages": []
+    },
+    {
+      "component": "tomcat-embed-core-11.0.29.jar",
+      "sha256": "45302cad046c8b8c51ba80b34f2a01d1c75a66792587c3ac5e8fda9ff8abf837",
+      "packages": [
+        "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.29"
+      ]
+    },
+    {
+      "component": "tomcat-embed-el-11.0.29.jar",
+      "sha256": "7d0dcc2b9720333e459209426fb23f135d63dbfc3afc8918801b70549503ee3c",
+      "packages": [
+        "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@11.0.29"
+      ]
+    },
+    {
+      "component": "txw2-4.0.9.jar",
+      "sha256": "d6343e5945d87266ca4e8974a0a2a876e1bd147a00fb65ed3f2e1a3a00f3a82a",
+      "packages": [
+        "pkg:maven/org.glassfish.jaxb/txw2@4.0.9"
+      ]
+    },
+    {
+      "component": "webjars-locator-lite-1.1.5.jar",
+      "sha256": "bc1f179e84dec24525110527a6afaed7e2c1546cb18d5f7966cba9fc3e62f4cf",
+      "packages": [
+        "pkg:maven/org.webjars/webjars-locator-lite@1.1.5"
+      ]
+    },
+    {
+      "component": "xmlunit-core-2.10.4.jar",
+      "sha256": "208e0cee82aedd9183937e4b9ae44b83884179f724a706bef5795477acfcca91",
+      "packages": [
+        "pkg:maven/org.xmlunit/xmlunit-core@2.10.4"
+      ]
+    }
+  ]
+}

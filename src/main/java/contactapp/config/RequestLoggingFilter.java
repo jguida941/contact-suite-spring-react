@@ -15,8 +15,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.util.ContentCachingRequestWrapper;
-import org.springframework.web.util.ContentCachingResponseWrapper;
 
 /**
  * Filter that logs HTTP requests and responses for audit trail purposes.
@@ -35,8 +33,9 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
  * property in application.yml. This allows fine-grained control per environment:
  * disabled in production for performance, enabled in dev/staging for debugging.
  *
- * <p>The filter uses content caching wrappers to allow request/response body
- * inspection without consuming the streams.
+ * <p>Only metadata is logged. The original request and response pass through
+ * unchanged so servlet forwards and streaming responses retain ownership of
+ * their headers, body, and commit timing.
  *
  * <p>Order is set to 10 to run after the CorrelationIdFilter (order 1) so
  * correlation IDs are already in the MDC.
@@ -96,37 +95,28 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Wrap request and response to allow body reading
-        final ContentCachingRequestWrapper requestWrapper =
-                new ContentCachingRequestWrapper(request, 10240);
-        final ContentCachingResponseWrapper responseWrapper =
-                new ContentCachingResponseWrapper(response);
-
         final long startTime = System.currentTimeMillis();
 
         try {
             // Log incoming request
-            logRequest(requestWrapper);
+            logRequest(request);
 
-            // Process request
-            filterChain.doFilter(requestWrapper, responseWrapper);
+            // Logging must not buffer the body or delay the response's commit.
+            filterChain.doFilter(request, response);
         } finally {
             final long duration = System.currentTimeMillis() - startTime;
 
             // Log response
-            logResponse(responseWrapper, duration);
-
-            // Copy cached response body to actual response
-            responseWrapper.copyBodyToResponse();
+            logResponse(response, duration);
         }
     }
 
     /**
      * Logs details about the incoming HTTP request.
      *
-     * @param request the HTTP request wrapper
+     * @param request the HTTP request
      */
-    private void logRequest(final ContentCachingRequestWrapper request) {
+    private void logRequest(final HttpServletRequest request) {
         // Inline sanitization for CodeQL - strip CR/LF to prevent log injection
         final String method = sanitizeForLog(request.getMethod(), "UNKNOWN");
         final String uri = sanitizeForLog(request.getRequestURI(), "unknown");
@@ -174,11 +164,11 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     /**
      * Logs details about the HTTP response.
      *
-     * @param response the HTTP response wrapper
+     * @param response the HTTP response
      * @param duration request processing duration in milliseconds
      */
     private void logResponse(
-            final ContentCachingResponseWrapper response,
+            final HttpServletResponse response,
             final long duration) {
         final int status = response.getStatus();
         logger.info("HTTP Response: status={} duration={}ms", status, duration);

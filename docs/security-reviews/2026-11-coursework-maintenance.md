@@ -1,6 +1,6 @@
 # Maintaining earlier coursework: November 2026 security and CI review
 
-**Review date: 2026-11-30.** This maintenance pass updates the dependencies and quality reporting of an older coursework project. It records the evidence behind the changes, including work still awaiting a complete validation run. A successful dependency audit describes the packages and advisory database examined at that time; it is not a guarantee that the application has no security defects.
+**Review date: 2026-11-30.** This maintenance pass updates the dependencies, response handling, and quality reporting of an older coursework project. The results below identify the revision and scope actually verified. A successful dependency audit describes the packages and advisory database examined at that time; it is not a guarantee that the application has no security defects.
 
 ## Historical context
 
@@ -20,6 +20,17 @@ The archived [Java CI run](https://github.com/jguida941/contact-suite-spring-rea
 | Distinct advisory IDs | 145 | IDs counted once across the report |
 
 Consequently, “197 vulnerabilities out of 127 scanned” mixed two different units. A library can have several advisories, and one advisory can appear against several libraries or bundled copies. The 197 matches comprised 30 critical, 61 high, 97 medium, and 9 low severity matches. These are scanner observations, not 197 demonstrated exploitation paths; distinct advisory IDs are also not necessarily distinct underlying flaws because identifiers can be aliases.
+
+The completed [updated Java CI run](https://github.com/jguida941/contact-suite-spring-react/actions/runs/46509994293) scanned the updated dependency set with Dependency-Check 13.0.0. Its [verification record](dependency-verification-2026-11-30.json) preserves all 111 scanned records, package identifiers, checksums, source revision, and advisory-data timestamps.
+
+| Measurement | Original dependency set | Updated dependency set |
+| --- | ---: | ---: |
+| Scanned dependency records | 127 | 111 |
+| Affected dependency records | 17 | 0 |
+| Dependency/advisory matches | 197 | 0 |
+| Distinct advisory IDs | 145 | 0 |
+
+The reduced inventory follows dependency removal and updates; it is not a smaller selected test scope. Test dependencies remain included. NVD and RetireJS analysis completed, NVD data was checked at 21:15:29 UTC, and the report was generated at 21:15:42 UTC. There were no reported analysis exceptions or suppressed findings. The supplementary Sonatype OSSIndex analyzer was unavailable without its token; the zero result applies to the sources and inventory actually examined, alongside the separate OSV coordinate audit below.
 
 The separate npm audits counted flagged packages, including development tooling:
 
@@ -47,31 +58,33 @@ The lockfiles were regenerated against the updated direct dependencies, so trans
 
 ## Changes to the 17 originally affected records
 
-The [Maven configuration](../../pom.xml) moves to Spring Boot 4.0.10 and its coordinated framework versions, with explicit updates where needed. The following table maps every originally affected report entry to the resolved dependency change. It records remediation actions; the fresh Dependency-Check result remains a separate validation requirement.
+The [Maven configuration](../../pom.xml) moves to Spring Boot 4.0.10 and its coordinated framework versions, with explicit updates where needed. The following table maps every originally affected report entry to the resolved dependency change. The completed scan above verifies the resulting inventory separately from this remediation map.
 
-| Original report entry | Original version | Updated version or removal |
-| --- | --- | --- |
-| AssertJ Core | 3.27.6 | 3.27.7 |
-| HttpClient embedded in docker-java transport | 5.5.1 | Removed with Testcontainers/docker-java |
-| HttpCore embedded in docker-java transport | 5.3.6 | Removed with Testcontainers/docker-java |
-| Jackson Core, 3.x | 3.0.3 | 3.1.9 |
-| Jackson Databind, 2.x | 2.20.1 | 2.21.9 |
-| Jackson Databind, 3.x | 3.0.3 | 3.1.9 |
-| Log4j API | 2.25.3 | 2.25.5 |
-| PostgreSQL JDBC | 42.7.8 | 42.7.15 |
-| Spring Boot Data JPA | 4.0.1 | 4.0.10 |
-| Spring Boot SQL | 4.0.1 | 4.0.10 |
-| Spring Boot Web Server | 4.0.1 | 4.0.10 |
-| Spring Core | 7.0.2 | 7.0.11 |
-| Spring Data JPA | 4.0.1 | 4.0.9 |
-| Spring Security Core | 7.0.2 | 7.0.9 |
-| DOMPurify in Swagger UI's standard bundle | 3.2.6 | 3.4.17 through Swagger UI 5.36.0 |
-| DOMPurify in Swagger UI's ES bundle | 3.2.6 | 3.4.17 through Swagger UI 5.36.0 |
-| Tomcat Embed Core | 11.0.15 | 11.0.29 |
+| Original report entry | Original version | Original matches | Updated version or removal |
+| --- | --- | ---: | --- |
+| AssertJ Core | 3.27.6 | 1 | 3.27.7 |
+| HttpClient embedded in docker-java transport | 5.5.1 | 2 | Removed with Testcontainers/docker-java |
+| HttpCore embedded in docker-java transport | 5.3.6 | 2 | Removed with Testcontainers/docker-java |
+| Jackson Core, 3.x | 3.0.3 | 1 | 3.1.9 |
+| Jackson Databind, 2.x | 2.20.1 | 4 | 2.21.9 |
+| Jackson Databind, 3.x | 3.0.3 | 8 | 3.1.9 |
+| Log4j API | 2.25.3 | 3 | 2.25.5 |
+| PostgreSQL JDBC | 42.7.8 | 2 | 42.7.15 |
+| Spring Boot Data JPA | 4.0.1 | 13 | 4.0.10 |
+| Spring Boot SQL | 4.0.1 | 12 | 4.0.10 |
+| Spring Boot Web Server | 4.0.1 | 12 | 4.0.10 |
+| Spring Core | 7.0.2 | 38 | 7.0.11 |
+| Spring Data JPA | 4.0.1 | 1 | 4.0.9 |
+| Spring Security Core | 7.0.2 | 20 | 7.0.9 |
+| DOMPurify in Swagger UI's standard bundle | 3.2.6 | 22 | 3.4.17 through Swagger UI 5.36.0 |
+| DOMPurify in Swagger UI's ES bundle | 3.2.6 | 22 | 3.4.17 through Swagger UI 5.36.0 |
+| Tomcat Embed Core | 11.0.15 | 34 | 11.0.29 |
 
 Simply overriding normal Apache HTTP dependencies would not replace the relocated classes inside docker-java's bundled transport. The [upstream Testcontainers issue](https://github.com/testcontainers/testcontainers-java/issues/11973) documents that dependency problem. This repository removes the Java Docker client path and keeps real PostgreSQL testing through a job-owned PostgreSQL service.
 
 The test support requires an explicit service URL and credentials, creates a uniquely named database per test JVM, and fails if configuration or connection setup fails. Database isolation preserves existing Flyway migrations, including their constraint checks and `pgcrypto` setup. The test role needs `CREATEDB`; the service must be disposable. Java does not drop a supplied database, and the job removes its service afterward. [PostgreSQL test setup](../operations/postgresql-tests.md) documents the lifecycle. No new advisory suppressions were added to hide these records.
+
+PostgreSQL duplicate-key messages during testing are expected for the controller tests named `createContact_duplicateId_returns409`, `createTask_duplicateId_returns409`, `createProject_duplicateId_returns409`, and `createAppointment_duplicateId_returns409`. Each first creates a record, then repeats its ID and asserts HTTP 409 with the conflict message. All four passed in the hosted reports. The repeated IDs `106` and `109` in the 21:00:58–21:01:45 UTC service log occurred during PIT, which repeats tests against mutated code. These SQL rejections confirm the uniqueness constraints; they are not test failures or evidence of database isolation collisions. The logs do not identify each individual mutant, so no per-mutant attribution is claimed.
 
 ## Correcting the CI contract and its presentation
 
@@ -90,6 +103,30 @@ PIT mutation testing and the Maven dependency scan run once on the canonical Ubu
 
 The workflow's fallback retry previously allowed a failed verification to be retried with quality checks disabled. That path is removed. Reporting now consumes actual step outcomes, rejects malformed reports, and does not substitute demonstration data or zero values for unavailable measurements. Required checks gate publication, and badges use the canonical report from the validated revision. See the [pipeline](../ci-cd/pipeline.md), [report definitions](../ci-cd/quality-reports.md), and [reporting regression tests](../../scripts/tests/test_ci_metrics_summary.py).
 
+The summary retains the original coverage and mutation bars, colored severity counts, and status icons. Its table contains concise measurements; scope descriptions, exact skip reasons, test-runner breakdown, and counting definitions sit below it. Skipped compatibility-job rows point to Ubuntu / JDK 21, where the actual mutation and dependency reports are produced. Container validation is an explicit full-validation/release action, release packaging requires a published release, and badge publication runs only after verified default-branch pushes. Those conditions do not disable the pull request's testing or dependency gates.
+
+The inherited Claude review workflow ran automatically whenever a pull request opened or changed. It is now an explicit manual request for a validated pull-request number. Its diagnostics preserve the failed state and show only allowlisted error categories; they do not print transcripts or invent an authentication cause from an unclassified error.
+
+The workflow actions now use supported Node 24 action runtimes, independently of the application's pinned Node 22 and Java 17/21 runtimes. This removes the inherited Node 20 action deprecation warnings without changing the platform compatibility matrix.
+
+## Dynamic API validation
+
+The first API-fuzzing attempt hit its job deadline. Its Schemathesis 4.34.4 output identified a configuration error: `--request-timeout=10000` means 10,000 **seconds**, not milliseconds. The corrected pinned command uses 10 seconds, retains the selected server-error and response-schema checks and all default generation phases, writes a stable JUnit report, and preserves scanner errors and incomplete-run outcomes. A process deadline leaves time for cleanup and report upload; reaching it is a failure, not a successful scan.
+
+That corrected diagnostic run exposed an application defect: malformed multipart requests returned HTTP 500 from the JSON-only login, registration, and API-token endpoints. The application has no file-upload routes, so unused multipart parsing is disabled. Unsupported multipart requests now receive HTTP 415 JSON responses through normal media-type validation. Six real-container PostgreSQL integration cases first demonstrated three failures with the original setting, then passed after the change; the other three cases verify that JSON still reaches request validation. No security filter or database constraint was weakened.
+
+The corrected scanner then exposed a separate response-handling defect. The custom [Tomcat error valve](../../src/main/java/contactapp/config/JsonErrorReportValve.java) attempted to overwrite application-owned error responses, including buffered HTTP 429 bodies written by the rate limiter. This could leave a mismatched content length or an incomplete gzip stream and make a client wait until its read deadline. The valve now respects Tomcat's content-written, error-ownership, and I/O-allowed checks before rendering a container error. Existing application responses keep their bodies and retry metadata. Four unit cases and two [real HTTP rate-limit cases](../../src/test/java/contactapp/api/RateLimitResponseIT.java) failed before the fix and passed afterward; the HTTP cases verify complete identity and gzip bodies and matching `Retry-After` data.
+
+With that correction, a full local Schemathesis run at revision `4183296` completed in **67.71 seconds**, covering all **33 described operations**, all four default phases, and **4,580 generated cases**, with no reported failures or errors. This is a public, unauthenticated API scan. Its warnings remain meaningful: 30 operations returned only authentication denials, two were predominantly rate-limited, and 19 predominantly rejected generated input. The result does not establish authenticated business-operation coverage, and production authentication and rate limits remain enabled.
+
+### ZAP findings and completion guarantees
+
+The first hosted baseline scan reported a configured FAIL for missing `Permissions-Policy` on the home page, but the inherited action default did not fail the job. Both ZAP jobs now set `fail_action: true`. The existing rule policy is retained: configured FAIL findings block, while `-I` allows warning-only results. The active scan has a bounded request timeout and a separate action deadline; the summary requires actual active and passive completion evidence and nonempty reports. An interrupted scan cannot be reported as a pass. The hook is tested with ZAP's actual module loader as well as its lifecycle calls, and partial state and reports remain available for diagnosis.
+
+Investigating that finding identified an application bug beyond the missing header. With request logging enabled, `/`, `/login`, and `/contacts` returned HTTP 200 with an **empty HTML body and no security headers**; direct `/index.html` and API responses were intact. Disabling logging in a controlled run restored both the body and headers. The metadata-only [request logger](../../src/main/java/contactapp/config/RequestLoggingFilter.java) unnecessarily cached the body, interfering with servlet-forward response commits. Removing those unused wrappers preserves logging, redaction, and correlation handling while leaving response ownership with the servlet chain. The configured header, authentication, and CSRF policies remain unchanged.
+
+Seven [real HTTP/PostgreSQL cases](../../src/test/java/contactapp/security/SpaSecurityHeadersIT.java) reproduced three failures with the original logger, then passed with the fix. They verify nonempty forwarded HTML and configured headers, direct index access, public CSRF bootstrap, protected API authentication, and CSRF rejection. An additional unit regression verifies that logging does not delay a downstream response commit. The final hosted scans must validate the integrated application; the earlier scan's false green is not reused as evidence.
+
 ## Validation evidence and remaining proof
 
 The following status is deliberately bounded to evidence collected during this pass. Replace pending entries only after the corresponding complete run and retain its revision and report artifacts.
@@ -99,13 +136,18 @@ The following status is deliberately bounded to evidence collected during this p
 | Contact app npm audit | **Passed:** 0 findings, including development dependencies |
 | QA dashboard npm audit | **Passed:** 0 findings, including development dependencies |
 | Frontend production builds | **Passed:** both projects built with the updated lockfiles |
-| Portable Java verification before the final database-support change | **Passed:** 858 tests; no failures/errors/skips; Checkstyle, SpotBugs, and instruction-coverage gate passed |
-| Reporting/workflow failure controls | **Passed:** tests exercise explicit skips, missing/malformed reports, and failed build commands |
+| Hosted Windows / JDK 17 and 21 verification | **Passed:** 874 executions in each job; no failures/errors/skips; line coverage 2,170/2,912 (74.5%) in both. Static analysis and the existing portable instruction-coverage gate passed. |
+| Reporting/workflow failure controls | **Passed:** 54 regression tests exercise explicit skips, missing/malformed reports, failed build commands, scanner completion, and the official ZAP hook loader. Actionlint also passed. |
 | Resolved Maven coordinates, OSV batch query | **Passed:** 172 package/version pairs queried; 0 returned vulnerable packages. This checks coordinates, not embedded JavaScript or shaded classes, and does not replace Dependency-Check. |
-| Full PostgreSQL verification | **Passed** at revision `90d9f96`, JDK 21 / PostgreSQL 16.16: 1,130 Surefire + 6 Failsafe = **1,136** executions; 0 failures/errors/skips. Line coverage remains 2,673/2,912; instruction coverage 10,234/11,194 passed the 80% gate. Checkstyle and SpotBugs reported 0 violations/bugs. |
-| Final canonical PIT run | **Pending:** record detected/total mutations and threshold result |
-| Fresh Maven Dependency-Check scan | **Pending:** record scanner version, scan completion, and affected-record/advisory counts |
+| Hosted full PostgreSQL verification | **Passed** at revision `fa9691f`, Ubuntu / JDK 17 and 21: 1,130 Surefire + 6 Failsafe = **1,136** executions in each job; 0 failures/errors/skips. Line coverage remains 2,673/2,912; instruction coverage 10,234/11,194 passed the 80% gate. Checkstyle and SpotBugs reported 0 violations/bugs. The local JDK 21 / PostgreSQL 16.16 run independently matched these counts. |
+| Hosted PIT at dependency-refresh revision `fa9691f` | **Passed:** 1,191 / 1,396 detected (85.3%); 97 survived, 108 uncovered, and no timeout/runtime-error results. The existing 70% gate passed; the local run independently matched these counts. Later response-handling changes require a new hosted mutation result. |
+| Fresh Maven Dependency-Check scan | **Passed:** Dependency-Check 13.0.0; 111 scanned records, 0 affected records, 0 advisory matches, 0 distinct IDs, and no suppressed findings. [Run 46509994293](https://github.com/jguida941/contact-suite-spring-react/actions/runs/46509994293) and the linked verification record preserve the exact snapshot and scope. |
+| Multipart fix and full Java verification | **Passed** at revision `37095ed`: 1,130 Surefire + 12 Failsafe = **1,142** executions; 0 failures/errors/skips. Six real HTTP regression cases cover the reproduced defect and JSON controls. Line and instruction counters remain unchanged; existing gates passed. |
+| Rate-limit response ownership | **Passed:** both real HTTP cases fail against the original valve and pass with the corrected valve, including identity/gzip framing and retry metadata. |
+| Forwarded SPA responses and security headers | **Passed:** original logger fails three of seven HTTP cases; the corrected logger passes all seven plus the existing logging/security tests and a response-commit regression. |
+| Full local API fuzzer at revision `4183296` | **Passed:** 33 operations, all four phases, 4,580 generated cases, 67.71 seconds. Public/unauthenticated coverage limitations are preserved above. |
+| Combined Java verification after the response fixes | **Passed** at Java revision `1724481`, JDK 21 / PostgreSQL 16.16: **1,135 Surefire + 21 Failsafe = 1,156** executions; 0 failures/errors/skips. Checkstyle and SpotBugs reported 0 violations/bugs/errors. Line coverage is 2,675/2,914 (91.8%); instruction coverage is 10,243/11,203, passing the unchanged 80% gate. PIT and Dependency-Check run separately as mandatory hosted steps. |
 
 The 17 additional Surefire executions relative to the actual baseline are 16 PostgreSQL-support validation cases and one Swagger UI asset regression case. The first integrated run had 13 support cases plus the Swagger case (1,127 Surefire executions); its failed database-isolation attempt is not counted as a successful full verification.
 
-Reproduce the npm checks with `npm ci --ignore-scripts` followed by `npm audit --audit-level=low` in each frontend directory. Use the documented PostgreSQL service setup for the full Java checks. Until the final Maven scan completes, this record makes no claim that all 197 original matches have disappeared or that the Maven dependency set has zero remaining findings.
+Reproduce the npm checks with `npm ci --ignore-scripts` followed by `npm audit --audit-level=low` in each frontend directory. Use the documented PostgreSQL service setup for the full Java checks. The completed updated dependency scan contains none of the original 197 matches. Application behavior and dynamic security checks remain separate gates; a clean dependency inventory does not substitute for those checks.

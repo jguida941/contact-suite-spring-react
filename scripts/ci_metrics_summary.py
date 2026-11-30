@@ -22,10 +22,15 @@ TARGET = ROOT / "target"
 BADGES_DIR = ROOT / "badges"
 SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 STATUS_LABELS = {
-    "passed": "Passed", "failed": "Step failed", "skipped": "Skipped",
+    "passed": "Passed", "failed": "Failed", "skipped": "Skipped",
     "cancelled": "Cancelled", "error": "Report error", "reported": "Report available",
     "unavailable": "Unavailable",
 }
+STATUS_ICONS = {
+    "passed": "✅", "failed": "❌", "skipped": "🟡", "cancelled": "⏹️",
+    "error": "❌", "reported": "ℹ️", "unavailable": "⚪",
+}
+SEVERITY_ICONS = {"CRITICAL": "🟥", "HIGH": "🟧", "MEDIUM": "🟨", "LOW": "🟩", "UNKNOWN": "⬜"}
 
 
 class ReportError(ValueError):
@@ -309,8 +314,16 @@ def _escape(text: Any) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
 
 
-def format_row(metric: str, value: str, detail: str) -> str:
-    return f"| {_escape(metric)} | {_escape(value)} | {_escape(detail)} |"
+def format_row(metric: str, value: str | list[str], detail: str | list[str]) -> str:
+    cells = (metric, value, detail)
+    return "| " + " | ".join("<br>".join(_escape(line) for line in (cell if isinstance(cell, list) else [cell]))
+                             for cell in cells) + " |"
+
+
+def bar(pct: float, width: int = 20) -> str:
+    """Display the original block bar alongside a measured percentage."""
+    filled = max(0, min(width, int(round(pct / 100 * width))))
+    return "█" * filled + "░" * (width - filled)
 
 
 def section_header() -> str:
@@ -320,47 +333,64 @@ def section_header() -> str:
 def render_summary(checks: dict[str, Check]) -> str:
     scope = os.environ.get("TEST_SCOPE", "Not supplied")
     scope_reason = os.environ.get("TEST_SCOPE_REASON", "Test selection was not recorded by the caller.")
-    coverage_scope = os.environ.get("COVERAGE_SCOPE", scope_reason)
-    lines = [section_header(), "", f"**Test scope:** {_escape(scope)}. {_escape(scope_reason)}", "",
+    coverage_scope = os.environ.get("COVERAGE_SCOPE", "")
+    lines = [section_header(), "", f"**Test scope:** {_escape(scope)}", "",
              "| Metric | Result | Details |", "| --- | --- | --- |"]
-    labels = {"tests": "Tests (Surefire + Failsafe)", "coverage": "Line coverage (JaCoCo)",
-              "mutation": "Mutation detection (PIT)", "spotbugs": "Static analysis (SpotBugs)",
-              "dependencyCheck": "Dependency security (OWASP DC)"}
+    labels = {"tests": "Tests", "coverage": "Line coverage (JaCoCo)",
+              "mutation": "Mutation score (PIT)", "spotbugs": "SpotBugs",
+              "dependencyCheck": "Dependency-Check"}
     for key in ("tests", "coverage", "mutation", "spotbugs", "dependencyCheck"):
         check = checks[key]
-        value = STATUS_LABELS[check.state]
-        detail = check.reason
+        status = f"{STATUS_ICONS[check.state]} {STATUS_LABELS[check.state]}"
+        value = status
+        detail: str | list[str] = "See reason below."
+        if check.state == "skipped" and check.reason.startswith("Runs once on Ubuntu / JDK 21;"):
+            detail = "See Ubuntu / JDK 21"
         data = check.data
         if data is not None:
             if key == "tests":
-                value += f" · {data['executed']} executed"
-                detail = (f"{data['tests']} discovered; {data['skipped']} skipped by JUnit; "
-                          f"{data['failures']} failures; {data['errors']} errors. "
-                          f"Surefire: {data['surefire']['executed']} executed; "
-                          f"Failsafe: {(data['failsafe'] or {}).get('executed', 0)} executed. "
-                          f"Summed report suite time: {data['time']}s (not job wall time).")
+                value = f"{STATUS_ICONS[check.state] if check.state == 'passed' else status} {data['executed']} executed"
+                detail = f"{data['failures']} failures · {data['errors']} errors · {data['skipped']} skipped"
             elif key == "coverage":
-                value += f" · {data['pct']}%"
-                detail = (f"{data['covered']} / {data['total']} executable lines covered by this job's selected tests. "
-                          f"{coverage_scope} The Maven gate checks instruction coverage; this row reports line coverage.")
+                value = f"{STATUS_ICONS[check.state] if check.state == 'passed' else status} {data['pct']}% {bar(data['pct'])}"
+                detail = f"{data['covered']} / {data['total']} lines covered"
             elif key == "mutation":
-                value += f" · {data['pct']}%"
-                detail = (f"{data['detected']} detected / {data['total']} generated mutants. "
-                          f"Outcomes: {', '.join(f'{name.lower()} {count}' for name, count in data['statuses'].items())}.")
+                value = f"{STATUS_ICONS[check.state] if check.state == 'passed' else status} {data['pct']}% {bar(data['pct'])}"
+                outcomes = [f"{count} {name.lower().replace('_', ' ')}" for name, count in data['statuses'].items()]
+                detail = [f"{data['detected']} detected / {data['total']} mutants"]
+                detail.extend(" · ".join(outcomes[index:index + 3]) for index in range(0, len(outcomes), 3))
             elif key == "spotbugs":
-                detail = f"{data} reported bug-pattern findings."
+                detail = f"{data} findings"
             elif key == "dependencyCheck":
-                detail = (f"{data['vulnerable_dependencies']} affected dependency records / {data['dependencies']} scanned; "
-                          f"{data['unique_advisories']} distinct advisory IDs; {data['vulnerabilities']} dependency/advisory matches. "
-                          "One dependency can match several advisories; one advisory can affect several dependencies.")
-            if check.state != "passed":
-                detail += f" {check.reason}"
+                detail = [f"{data['vulnerable_dependencies']} affected / {data['dependencies']} scanned records",
+                          f"{data['unique_advisories']} distinct advisory IDs · {data['vulnerabilities']} matches"]
         lines.append(format_row(labels[key], value, detail))
         if key == "dependencyCheck" and data is not None:
-            lines.append(format_row("Match severity", "; ".join(f"{level.title()}: {data['severity'][level]}" for level in SEVERITY_ORDER),
-                                    "Counts dependency/advisory matches, not distinct advisory IDs or affected dependencies."))
-    lines += ["", "Tests excluded by a Maven profile never reach JUnit and are not included in its skipped count.",
-              "Compare coverage between jobs only when their source revision, test selection, instrumentation, and runtime behavior match.", "",
+            counts = [f"{SEVERITY_ICONS[level]} {level.title()}: {data['severity'][level]}" for level in SEVERITY_ORDER]
+            lines.append(format_row("Match severity", " ".join(counts),
+                                    "Dependency/advisory matches"))
+
+    lines += ["", "**Notes**", ""]
+    for key, name in (("tests", "Tests"), ("coverage", "Coverage"), ("mutation", "Mutation"),
+                      ("spotbugs", "SpotBugs"), ("dependencyCheck", "Dependency scan")):
+        if checks[key].state != "passed":
+            lines.append(f"- **{name} — {STATUS_LABELS[checks[key].state]}:** {_escape(checks[key].reason)}")
+    lines.append(f"- **Scope:** {_escape(scope_reason)}")
+    if tests := checks["tests"].data:
+        lines += [f"- **Test reports:** {tests['tests']} discovered; Surefire: {tests['surefire']['executed']} executed; "
+                  f"Failsafe: {(tests['failsafe'] or {}).get('executed', 0)} executed.",
+                  f"- **Timing:** Summed report suite time: {tests['time']}s (not job wall time)."]
+    lines.append("- **Coverage:** The table reports line coverage; the Maven gate checks instruction coverage.")
+    if coverage_scope and coverage_scope.strip() != scope_reason.strip():
+        lines.append(f"- **Coverage scope:** {_escape(coverage_scope)}")
+    if checks["mutation"].data is not None:
+        lines.append("- **Mutation score:** Detected mutations divided by generated mutations; individual PIT outcomes are listed separately.")
+    if checks["dependencyCheck"].data is not None:
+        lines.append("- **Dependency counts:** OWASP Dependency-Check records dependency/advisory matches. "
+                     "One dependency can match several advisories; one advisory can affect several dependencies. "
+                     "Severity counts describe dependency/advisory matches, not distinct IDs or affected records.")
+    lines += ["- **Exclusions:** Tests excluded by a Maven profile never reach JUnit and are not included in its skipped count.",
+              "- **Comparisons:** Compare coverage only when source revision, test selection, instrumentation, and runtime behavior match.", "",
               "Interactive dashboard: `target/site/qa-dashboard/index.html` in the `quality-reports-*` artifact.",
               "Artifacts contain observed reports; skipped checks do not have a report.", ""]
     return "\n".join(lines)

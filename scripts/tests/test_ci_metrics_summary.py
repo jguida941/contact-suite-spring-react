@@ -247,7 +247,7 @@ class MetricsTests(unittest.TestCase):
         summary = metrics.render_summary(metrics.collect_checks())
         self.assertIn("4 executed", summary)
         self.assertIn("Container suites are excluded", summary)
-        self.assertIn("2 distinct advisory IDs; 3 dependency/advisory matches", summary)
+        self.assertIn("2 distinct advisory IDs · 3 matches", summary)
         self.assertIn("not job wall time", summary)
         self.assertIn("Summed report suite time", summary)
         self.assertNotIn("likely", summary)

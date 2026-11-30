@@ -18,6 +18,11 @@
 spring:
   application:
     name: contact-service
+  servlet:
+    multipart:
+      # The API accepts JSON and has no file-upload endpoints. Reject multipart
+      # through normal media-type validation instead of parsing an unused format.
+      enabled: false
   datasource:
     url: jdbc:h2:mem:contacts;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
