@@ -30,6 +30,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "~2.1.0",
     "date-fns": "~3.6.0",
+    "get-nonce": "^1.0.1",
     "lucide-react": "^0.460.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

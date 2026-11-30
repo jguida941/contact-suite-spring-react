@@ -2,6 +2,7 @@ package contactapp.security;
 
 import contactapp.config.RateLimitingFilter;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -70,6 +71,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private static final long DEFAULT_CORS_MAX_AGE_SECONDS = 3600L;
+    // Exact trusted vendor CSS only. Contract tests compare these with the locked Sonner and Swagger assets.
+    static final String SONNER_STYLE_HASH = "sha256-CIxDM5jnsGiKqXs2v7NKCY5MzdR9gu6TtiMJrDw29AY=";
+    static final String SWAGGER_LOGO_STYLE_HASH = "sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w=";
     private static final RequestMatcher API_MATCHER =
             PathPatternRequestMatcher.withDefaults().matcher("/api/**");
     private static final RequestMatcher ACTUATOR_MATCHER =
@@ -155,8 +159,8 @@ public class SecurityConfig {
                             .csrfTokenRepository(csrfTokenRepository)
                             .csrfTokenRequestHandler(csrfHandler))
                     .headers(headers -> {
-                        headers.contentSecurityPolicy(csp -> csp
-                                .policyDirectives(buildCspPolicy()));
+                        headers.addHeaderWriter((request, response) -> response.setHeader(
+                                "Content-Security-Policy", buildCspPolicy(request)));
                         headers.permissionsPolicyHeader(permissions -> permissions
                                 .policy("geolocation=(), microphone=(), camera=(), "
                                         + "payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"));
@@ -294,13 +298,14 @@ public class SecurityConfig {
     /**
      * Builds the Content Security Policy based on the csp.relaxed configuration.
      *
-     * <p>In development mode (csp.relaxed=true), allows 'unsafe-inline' for styles
-     * to support Vite's hot module replacement and CSS injection. In production
-     * (csp.relaxed=false), uses a strict CSP policy.
+     * <p>Development mode supports Vite's hot module replacement. The packaged application
+     * uses a fresh nonce for trusted runtime styles and exact hashes for two static vendor
+     * styles; arbitrary inline scripts and styles are not allowed by the strict policy.
      *
+     * @param request the current request, shared with the document through internal forwards
      * @return the CSP policy string
      */
-    private String buildCspPolicy() {
+    private String buildCspPolicy(final HttpServletRequest request) {
         if (relaxedCsp) {
             // Relaxed CSP for development with Vite HMR support
             return "default-src 'self'; "
@@ -317,7 +322,8 @@ public class SecurityConfig {
         // Strict CSP for production
         return "default-src 'self'; "
                 + "script-src 'self'; "
-                + "style-src 'self' 'unsafe-inline'; "
+                + "style-src 'self' 'nonce-" + CspNonce.getOrCreate(request) + "' '"
+                + SONNER_STYLE_HASH + "' '" + SWAGGER_LOGO_STYLE_HASH + "'; "
                 + "img-src 'self' data:; "
                 + "font-src 'self'; "
                 + "connect-src 'self'; "

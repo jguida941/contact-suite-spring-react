@@ -60,6 +60,7 @@ jobs:
         run: mvn package -DskipTests -q
 
       - name: Start application
+        id: start
         run: |
           JARS=(target/*.jar)
           if [ "${JARS[0]}" = "target/*.jar" ]; then
@@ -72,6 +73,7 @@ jobs:
           fi
           java -jar "${JARS[0]}" \
             --spring.profiles.active=dev \
+            --csp.relaxed=false \
             --spring.datasource.url=jdbc:postgresql://localhost:5432/${POSTGRES_DB} \
             --spring.datasource.username="${POSTGRES_USER}" \
             --spring.datasource.password="${POSTGRES_PASSWORD}" \
@@ -90,7 +92,68 @@ jobs:
             exit 1
           fi
 
+      - name: Set up Node.js 22 for packaged browser checks
+        uses: actions/setup-node@v6
+        timeout-minutes: 3
+        with:
+          node-version: '22'
+
+      - name: Install the locked Playwright Chromium browser
+        id: browser-install
+        timeout-minutes: 5
+        working-directory: ui/contact-app
+        # Maven package has already installed this exact lockfile with npm ci.
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Verify packaged application CSP in Chromium
+        id: browser
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.browser-install.outcome == 'success' }}
+        timeout-minutes: 4
+        working-directory: ui/contact-app
+        env:
+          CSP_BASE_URL: http://127.0.0.1:8080
+        run: |
+          npx --no-install playwright test --config=playwright.csp.config.ts
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          report_path = Path('test-results/csp/results.json')
+          if not report_path.is_file():
+              raise SystemExit('Browser command returned success without the required JSON report.')
+          report = json.loads(report_path.read_text())
+          stats = report.get('stats', {})
+          for key in ('expected', 'unexpected', 'flaky', 'skipped'):
+              if type(stats.get(key)) is not int or stats[key] < 0:
+                  raise SystemExit('Browser report has invalid outcome counts.')
+          tests = []
+          def collect(suite):
+              for spec in suite.get('specs', []):
+                  tests.extend(spec.get('tests', []))
+              for nested in suite.get('suites', []):
+                  collect(nested)
+          for suite in report.get('suites', []):
+              collect(suite)
+          if not tests or stats['expected'] != len(tests) or any(stats[key] for key in ('unexpected', 'flaky', 'skipped')) or report.get('errors'):
+              raise SystemExit('Browser report does not establish complete successful execution.')
+          for test in tests:
+              results = test.get('results', [])
+              if test.get('expectedStatus') != 'passed' or len(results) != 1 or results[0].get('status') != 'passed':
+                  raise SystemExit('Browser report contains an unpassed, unexecuted, or retried test.')
+          duration = stats.get('duration')
+          if type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0:
+              raise SystemExit('Browser report has no valid elapsed duration.')
+          summary = f"## Packaged CSP browser checks\n\nTests passed: {len(tests)}; failed: 0; skipped: 0; retries: 0. Playwright elapsed time: {duration / 1000:.2f} seconds.\n\nScope: the packaged application at localhost, with the strict CSP and browser enforcement enabled.\n"
+          print(summary)
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as output:
+              output.write(summary)
+          PY
+
       - name: ZAP Baseline Scan
+        # Preserve independent scanner evidence if browser validation fails.
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         uses: zaproxy/action-baseline@v0.15.0
         with:
           target: 'http://localhost:8080'
@@ -100,6 +163,17 @@ jobs:
           fail_action: true
           allow_issue_writing: false
           artifact_name: 'zap-baseline-internal'
+
+      - name: Upload packaged CSP browser evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: csp-browser-report
+          path: |
+            ui/contact-app/playwright-csp-report/
+            ui/contact-app/test-results/csp/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload ZAP Report
         uses: actions/upload-artifact@v6
@@ -164,6 +238,7 @@ jobs:
           fi
           java -jar "${JARS[0]}" \
             --spring.profiles.active=dev \
+            --csp.relaxed=false \
             --spring.datasource.url=jdbc:postgresql://localhost:5432/${POSTGRES_DB} \
             --spring.datasource.username="${POSTGRES_USER}" \
             --spring.datasource.password="${POSTGRES_PASSWORD}" \

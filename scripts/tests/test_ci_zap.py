@@ -6,7 +6,9 @@ import importlib.util
 import io
 import json
 import logging
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 from types import ModuleType, SimpleNamespace
 import unittest
@@ -29,6 +31,91 @@ SUMMARY = load_script("zap_api_summary")
 
 
 class ZapTests(unittest.TestCase):
+    def test_hosted_browser_gate_uses_packaged_app_and_keeps_independent_scan(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/zap-scan.yml").read_text())
+        job = workflow["jobs"]["zap-baseline"]
+        steps = {step["id"]: step for step in job["steps"] if step.get("id")}
+        node = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/setup-node@"))
+        self.assertEqual("22", node["with"]["node-version"])
+        install = steps["browser-install"]
+        self.assertEqual("npx --no-install playwright install --with-deps chromium", install["run"])
+        self.assertEqual("ui/contact-app", install["working-directory"])
+        browser = steps["browser"]
+        self.assertIn("steps.start.outcome == 'success'", browser["if"])
+        self.assertIn("steps.browser-install.outcome == 'success'", browser["if"])
+        self.assertEqual("http://127.0.0.1:8080", browser["env"]["CSP_BASE_URL"])
+        self.assertIn("npx --no-install playwright test --config=playwright.csp.config.ts", browser["run"])
+        self.assertLess(install["timeout-minutes"] + browser["timeout-minutes"], job["timeout-minutes"])
+        self.assertNotIn("continue-on-error", browser)
+        scan = next(step for step in job["steps"] if step.get("uses", "").startswith("zaproxy/"))
+        self.assertIn("!cancelled()", scan["if"])
+        self.assertIn("steps.start.outcome == 'success'", scan["if"])
+        self.assertLess(job["steps"].index(steps["start"]), job["steps"].index(browser))
+        self.assertLess(job["steps"].index(browser), job["steps"].index(scan))
+        artifact = next(step for step in job["steps"] if step.get("with", {}).get("name") == "csp-browser-report")
+        self.assertEqual("always()", artifact["if"])
+        self.assertEqual(7, artifact["with"]["retention-days"])
+        self.assertIn("ui/contact-app/test-results/csp/", artifact["with"]["path"])
+
+    def test_browser_gate_requires_real_passing_records_and_measured_time(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/zap-scan.yml").read_text())
+        step = next(step for step in workflow["jobs"]["zap-baseline"]["steps"] if step.get("id") == "browser")
+        valid = {
+            "stats": {"expected": 1, "unexpected": 0, "flaky": 0, "skipped": 0, "duration": 1250},
+            "errors": [], "suites": [{"specs": [{"tests": [{"expectedStatus": "passed", "results": [{"status": "passed"}]}]}]}],
+        }
+        skipped = {**valid, "stats": {**valid["stats"], "expected": 0, "skipped": 1}}
+        contradictory = {**valid, "suites": [{"specs": [{"tests": [{"expectedStatus": "passed", "results": [{"status": "failed"}]}]}]}]}
+        for code, report, expected in ((0, valid, True), (1, valid, False), (0, None, False),
+                                       (0, skipped, False), (0, contradictory, False),
+                                       (0, {**valid, "errors": [{"message": "incomplete"}]}, False)):
+            with self.subTest(code=code, report=report), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / "fixture.json"
+                source.write_text(json.dumps(report))
+                stub = root / "npx"
+                stub.write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$CALLS"\nif [ "$WRITE_REPORT" = true ]; then mkdir -p test-results/csp; cp "$REPORT_FIXTURE" test-results/csp/results.json; fi\nexit "$BROWSER_EXIT"\n')
+                stub.chmod(0o755)
+                summary = root / "summary"
+                result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step["run"]], cwd=root,
+                                        env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "CALLS": str(root / "calls"),
+                                             "WRITE_REPORT": str(report is not None).lower(), "REPORT_FIXTURE": str(source),
+                                             "BROWSER_EXIT": str(code), "GITHUB_STEP_SUMMARY": str(summary)},
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(expected, result.returncode == 0)
+                if expected:
+                    self.assertIn("Tests passed: 1", summary.read_text())
+                    self.assertIn("Playwright elapsed time: 1.25 seconds", summary.read_text())
+                else:
+                    self.assertFalse(summary.exists())
+                self.assertEqual(["--no-install", "playwright", "test", "--config=playwright.csp.config.ts"], (root / "calls").read_text().splitlines())
+
+    def test_both_packaged_dast_apps_explicitly_select_strict_csp(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/zap-scan.yml").read_text())
+        for name, job in workflow["jobs"].items():
+            with self.subTest(job=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "target").mkdir()
+                (root / "target/application.jar").touch()
+                executable = root / "bin"
+                executable.mkdir()
+                (executable / "java").write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$JAVA_ARGS"\n')
+                (executable / "curl").write_text('#!/bin/bash\necho \'{"status":"UP"}\'\n')
+                for command in executable.iterdir():
+                    command.chmod(0o755)
+                launch = next(step["run"] for step in job["steps"] if step.get("name") == "Start application")
+                result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", launch], cwd=root,
+                                        env={**os.environ, "PATH": f"{executable}:{os.environ['PATH']}",
+                                             "JAVA_ARGS": str(root / "java-args"), "POSTGRES_DB": "testdb",
+                                             "POSTGRES_USER": "testuser", "POSTGRES_PASSWORD": "testpassword",
+                                             "JWT_SECRET": "test-only-jwt"},
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(0, result.returncode, result.stderr)
+                args = (root / "java-args").read_text().splitlines()
+                self.assertEqual(["--csp.relaxed=false"], [arg for arg in args if arg.startswith("--csp.relaxed=")])
+                self.assertIn("--spring.profiles.active=dev", args)
+                self.assertIn("--spring.datasource.url=jdbc:postgresql://localhost:5432/testdb", args)
+
     def test_official_loader_imports_hooks_without_a_file_attribute(self):
         # Match zap_common.load_custom_hooks, which does not use module_from_spec.
         loader = SourceFileLoader("zap_hooks", str(ROOT / "scripts/zap_api_hooks.py"))
