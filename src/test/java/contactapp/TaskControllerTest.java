@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import contactapp.support.SecuredMockMvcTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -22,6 +23,7 @@ import java.util.stream.Stream;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -343,6 +345,33 @@ class TaskControllerTest extends SecuredMockMvcTest {
                 .andExpect(jsonPath("$.message").value("Invalid JSON in request body"));
     }
 
+    @Test
+    void archiveAndUnarchivePersistAcrossReads() throws Exception {
+        createTestTask("arch", "Archive me", "Keep this task");
+
+        mockMvc.perform(patch("/api/v1/tasks/arch/archive").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(true));
+        mockMvc.perform(get("/api/v1/tasks/arch"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(true));
+
+        mockMvc.perform(patch("/api/v1/tasks/arch/unarchive").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(false));
+        mockMvc.perform(get("/api/v1/tasks/arch"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(false))
+                .andExpect(jsonPath("$.description").value("Keep this task"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"archive", "unarchive"})
+    void archiveActionOnMissingTaskReturns404(final String action) throws Exception {
+        mockMvc.perform(patch("/api/v1/tasks/missing/{action}", action).with(csrf()))
+                .andExpect(status().isNotFound());
+    }
+
     // ==================== Helper Methods ====================
 
     private void createTestTask(
@@ -390,6 +419,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
 
     @Test
     void createTask_withDueDate_returns201() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -398,16 +428,17 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "id": "201",
                                 "name": "Due Date Task",
                                 "description": "Task with due date",
-                                "dueDate": "2026-06-15"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("201"))
-                .andExpect(jsonPath("$.dueDate").value("2026-06-15"));
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate));
     }
 
     @Test
     void createTask_withStatusAndDueDate_returns201() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -417,13 +448,13 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "name": "Complete Task",
                                 "description": "Task with all fields",
                                 "status": "TODO",
-                                "dueDate": "2026-12-31"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("202"))
                 .andExpect(jsonPath("$.status").value("TODO"))
-                .andExpect(jsonPath("$.dueDate").value("2026-12-31"));
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate));
     }
 
     @Test
@@ -480,6 +511,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
 
     @Test
     void updateTask_withNewDueDate_returns200() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         createTestTask("206", "Original", "Original description");
 
         mockMvc.perform(put("/api/v1/tasks/206")
@@ -490,15 +522,16 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "id": "206",
                                 "name": "Updated",
                                 "description": "Updated description",
-                                "dueDate": "2027-01-01"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.dueDate").value("2027-01-01"));
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate));
     }
 
     @Test
     void getTaskById_returnsStatusAndDueDate() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -508,15 +541,15 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "name": "Full Task",
                                 "description": "Task with all fields",
                                 "status": "IN_PROGRESS",
-                                "dueDate": "2026-08-15"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/v1/tasks/207"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.dueDate").value("2026-08-15"))
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate))
                 .andExpect(jsonPath("$.createdAt").exists())
                 .andExpect(jsonPath("$.updatedAt").exists());
     }
@@ -576,6 +609,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
 
     @Test
     void createTask_pastDueDate_rejected() throws Exception {
+        final String pastDueDate = LocalDate.now().minusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -584,9 +618,9 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "id": "500",
                                 "name": "Past Due",
                                 "description": "Task with past due date",
-                                "dueDate": "2020-01-01"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(pastDueDate)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(
                         org.hamcrest.Matchers.containsString("Due Date")));
@@ -594,6 +628,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
 
     @Test
     void createTask_futureDueDate_accepted() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -602,11 +637,11 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "id": "501",
                                 "name": "Future Due",
                                 "description": "Task with future due date",
-                                "dueDate": "2030-12-31"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.dueDate").value("2030-12-31"));
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate));
     }
 
     @Test
@@ -650,11 +685,13 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "description": "Updated description"
                             }
                             """))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("TODO"));
     }
 
     @Test
     void updateTask_clearsDueDateWhenNotProvided() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -663,9 +700,9 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "id": "601",
                                 "name": "Original",
                                 "description": "Original description",
-                                "dueDate": "2026-12-31"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(put("/api/v1/tasks/601")
@@ -678,7 +715,8 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "description": "Updated description"
                             }
                             """))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dueDate").doesNotExist());
     }
 
     // ==================== E2E Two-Layer Validation Tests ====================
@@ -689,6 +727,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
      */
     @Test
     void e2e_statusAndDueDate_persistThroughFullStack() throws Exception {
+        final String futureDueDate = LocalDate.now().plusDays(7).toString();
         // Create task with all Phase 2 fields
         mockMvc.perform(post("/api/v1/tasks")
                         .with(csrf())
@@ -699,9 +738,9 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "name": "E2E Task",
                                 "description": "Testing full round-trip",
                                 "status": "IN_PROGRESS",
-                                "dueDate": "2028-06-15"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isCreated());
 
         // Retrieve and verify domain constructor validated on load (no corruption)
@@ -711,7 +750,7 @@ class TaskControllerTest extends SecuredMockMvcTest {
                 .andExpect(jsonPath("$.name").value("E2E Task"))
                 .andExpect(jsonPath("$.description").value("Testing full round-trip"))
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.dueDate").value("2028-06-15"))
+                .andExpect(jsonPath("$.dueDate").value(futureDueDate))
                 .andExpect(jsonPath("$.createdAt").exists())
                 .andExpect(jsonPath("$.updatedAt").exists());
 
@@ -725,9 +764,9 @@ class TaskControllerTest extends SecuredMockMvcTest {
                                 "name": "E2E Task Complete",
                                 "description": "Round-trip complete",
                                 "status": "DONE",
-                                "dueDate": "2028-06-15"
+                                "dueDate": "%s"
                             }
-                            """))
+                            """.formatted(futureDueDate)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DONE"));
 

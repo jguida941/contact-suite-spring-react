@@ -1,6 +1,5 @@
 package contactapp;
 
-import contactapp.config.RateLimitingFilter;
 import contactapp.domain.Contact;
 import contactapp.domain.Project;
 import contactapp.domain.ProjectStatus;
@@ -55,15 +54,10 @@ class ProjectControllerTest extends SecuredMockMvcTest {
     @Autowired
     private TestUserSetup testUserSetup;
 
-    @Autowired
-    private RateLimitingFilter rateLimitingFilter;
-
     @BeforeEach
     void setUp() throws Exception {
         // Set up test user (persisted to DB and in SecurityContext)
         testUserSetup.setupTestUser();
-        // Clear rate limit buckets between tests to prevent 429 collisions
-        rateLimitingFilter.clearBuckets();
 
         // Clear data before each test for isolation using reflection
         // (clearAllProjects is package-private in contactapp.service)

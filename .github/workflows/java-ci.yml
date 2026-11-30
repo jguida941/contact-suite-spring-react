@@ -94,6 +94,8 @@ jobs:
         shell: bash
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          # The badge-producing runner enforces mutation coverage in its own step.
+          DEFER_PIT: ${{ matrix.os == 'ubuntu-latest' && matrix.java-version == 21 }}
           # Set MAVEN_OPTS to allow PITest minion process to attach
           MAVEN_OPTS: "--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
         run: |
@@ -110,16 +112,24 @@ jobs:
 
           if [ -z "${NVD_API_KEY:-}" ]; then
             echo "::warning::NVD_API_KEY not set; skipping Dependency-Check"
-            CMD="mvn -B -Ddependency.check.skip=true -Dpit.skip=false $SKIP_ITS $SKIP_TESTCONTAINERS verify"
+            CMD="mvn -B -Ddependency.check.skip=true -Dpit.skip=$DEFER_PIT $SKIP_ITS $SKIP_TESTCONTAINERS verify"
           else
             echo "::notice::Running with NVD API Key (with increased delay for CI environment)"
-            CMD="mvn -B -DnvdApiKey=\"${NVD_API_KEY}\" -DnvdApiDelay=3500 -Ddependency.check.skip=false -Dpit.skip=false $SKIP_ITS $SKIP_TESTCONTAINERS verify"
+            CMD="mvn -B -DnvdApiKey=\"${NVD_API_KEY}\" -DnvdApiDelay=3500 -Ddependency.check.skip=false -Dpit.skip=$DEFER_PIT $SKIP_ITS $SKIP_TESTCONTAINERS verify"
           fi
 
           if ! eval "$CMD"; then
             echo "::warning::Quality gates failed (likely Dependency-Check or PITest). Retrying with skips enabled."
             mvn -B -Ddependency.check.skip=true -Dpit.skip=true $SKIP_ITS $SKIP_TESTCONTAINERS verify
           fi
+
+      - name: Verify mutation score for the README badge
+        if: matrix.os == 'ubuntu-latest' && matrix.java-version == 21
+        env:
+          MAVEN_OPTS: "--enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true"
+        run: |
+          mvn -B -ntp org.pitest:pitest-maven:mutationCoverage
+          test -s target/pit-reports/mutations.xml
 
       - name: Build QA dashboard UI
         run: |
@@ -168,10 +178,12 @@ jobs:
             target/site
             target/checkstyle-result.xml
             target/dependency-check-report.html
+            target/dependency-check-report.json
+            target/pit-reports
           if-no-files-found: ignore
 
       - name: Upload coverage to Codecov
-        if: ${{ env.CODECOV_TOKEN != '' }}
+        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' && hashFiles('target/site/jacoco/jacoco.xml') != '' }}
         uses: codecov/codecov-action@v4
         with:
           files: target/site/jacoco/jacoco.xml

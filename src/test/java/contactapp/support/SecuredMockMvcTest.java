@@ -1,5 +1,6 @@
 package contactapp.support;
 
+import contactapp.config.RateLimitingFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -37,10 +38,14 @@ public abstract class SecuredMockMvcTest extends PostgresContainerSupport {
     @Autowired
     private WebApplicationContext context;
 
+    @Autowired
+    private RateLimitingFilter rateLimitingFilter;
+
     protected MockMvc mockMvc;
 
     @BeforeEach
     void setUpMockMvc() {
+        rateLimitingFilter.clearBuckets();
         mockMvc = MockMvcBuilders
                 .webAppContextSetup(context)
                 .apply(springSecurity())

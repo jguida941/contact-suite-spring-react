@@ -1,6 +1,5 @@
 package contactapp;
 
-import contactapp.config.RateLimitingFilter;
 import contactapp.domain.Appointment;
 import contactapp.security.Role;
 import contactapp.security.TestUserSetup;
@@ -54,9 +53,6 @@ class AppointmentControllerTest extends SecuredMockMvcTest {
     @Autowired
     private TestUserSetup testUserSetup;
 
-    @Autowired
-    private RateLimitingFilter rateLimitingFilter;
-
     /** Future date for valid appointments (1 day from now). */
     private String futureDate;
 
@@ -70,8 +66,6 @@ class AppointmentControllerTest extends SecuredMockMvcTest {
     @BeforeEach
     void setUp() throws Exception {
         testUserSetup.setupTestUser();
-        // Clear rate limit buckets between tests to prevent 429 collisions
-        rateLimitingFilter.clearBuckets();
         // Clear data before each test for isolation using reflection
         // (clearAllAppointments is package-private in contactapp.service)
         final Method clearMethod = AppointmentService.class.getDeclaredMethod("clearAllAppointments");
@@ -120,6 +114,27 @@ class AppointmentControllerTest extends SecuredMockMvcTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.projectId").value("proj-42"))
                 .andExpect(jsonPath("$.taskId").value("task-99"));
+    }
+
+    @Test
+    void listFiltersByTheRequestedProjectOrTask() throws Exception {
+        final Appointment first = new Appointment("apt-1", Date.from(Instant.parse(futureDate)), "First");
+        first.setProjectId("p1");
+        first.setTaskId("t1");
+        appointmentService.addAppointment(first);
+
+        final Appointment second = new Appointment("apt-2", Date.from(Instant.parse(futureDate)), "Second");
+        second.setProjectId("p1");
+        second.setTaskId("t2");
+        appointmentService.addAppointment(second);
+        createTestAppointment("apt-3", "Unlinked appointment");
+
+        mockMvc.perform(get("/api/v1/appointments").param("projectId", "p1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.containsInAnyOrder("apt-1", "apt-2")));
+        mockMvc.perform(get("/api/v1/appointments").param("taskId", "t2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.contains("apt-2")));
     }
 
     @Test

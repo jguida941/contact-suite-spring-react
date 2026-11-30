@@ -2,9 +2,14 @@
 
 Manage contacts, projects, tasks, and appointments in a React app backed by Spring Boot. Assign tasks to teammates, track due dates, and link appointments to the work they belong to. A REST API enforces per-user access, and PostgreSQL stores the records.
 
-[![Java CI](https://img.shields.io/github/actions/workflow/status/jguida941/contact-suite-spring-react/java-ci.yml?branch=master&label=Java%20CI&logo=github)](https://github.com/jguida941/contact-suite-spring-react/actions/workflows/java-ci.yml)
-[![Code coverage](https://img.shields.io/codecov/c/github/jguida941/contact-suite-spring-react/master?logo=codecov)](https://codecov.io/gh/jguida941/contact-suite-spring-react)
-[![MIT license](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Java CI](https://img.shields.io/github/actions/workflow/status/jguida941/contact-suite-spring-react/java-ci.yml?branch=master&label=Java%20CI&style=for-the-badge&logo=github&logoColor=white)](https://github.com/jguida941/contact-suite-spring-react/actions/workflows/java-ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/jguida941/contact-suite-spring-react/codeql.yml?branch=master&label=CodeQL&style=for-the-badge&logo=github&logoColor=white)](https://github.com/jguida941/contact-suite-spring-react/actions/workflows/codeql.yml)
+[![Codecov](https://img.shields.io/codecov/c/github/jguida941/contact-suite-spring-react/master?label=Codecov&style=for-the-badge&logo=codecov&logoColor=white)](https://codecov.io/gh/jguida941/contact-suite-spring-react)
+[![JaCoCo](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/jguida941/contact-suite-spring-react/master/badges/jacoco.json&style=for-the-badge)](docs/ci-cd/quality-reports.md#qa-summary)
+[![PITest](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/jguida941/contact-suite-spring-react/master/badges/mutation.json&style=for-the-badge)](docs/ci-cd/quality-reports.md#qa-summary)
+[![SpotBugs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/jguida941/contact-suite-spring-react/master/badges/spotbugs.json&style=for-the-badge)](docs/ci-cd/quality-reports.md#static-analysis--quality-gates)
+[![OWASP Dependency-Check](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/jguida941/contact-suite-spring-react/master/badges/dependency.json&style=for-the-badge)](docs/ci-cd/quality-reports.md#static-analysis--quality-gates)
+[![License](https://img.shields.io/badge/License-MIT-1D4ED8?style=for-the-badge)](LICENSE)
 
 ## Run locally
 

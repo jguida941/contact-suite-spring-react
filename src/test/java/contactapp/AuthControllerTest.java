@@ -1,6 +1,5 @@
 package contactapp;
 
-import contactapp.config.RateLimitingFilter;
 import contactapp.security.Role;
 import contactapp.security.User;
 import contactapp.security.UserRepository;
@@ -47,14 +46,9 @@ class AuthControllerTest extends SecuredMockMvcTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private RateLimitingFilter rateLimitingFilter;
-
     @BeforeEach
     void setUp() {
         userRepository.deleteAll();
-        // Clear rate limit buckets between tests to prevent 429 collisions
-        rateLimitingFilter.clearBuckets();
     }
 
     // ==================== Registration Happy Path Tests ====================

@@ -303,7 +303,9 @@ def _badge_color(percent: float) -> str:
     return "DC2626"      # red-600
 
 
-def _badge_payload(label: str, percent: float) -> Dict[str, object]:
+def _badge_payload(label: str, percent: Optional[float]) -> Dict[str, object]:
+    if percent is None:
+        return {"schemaVersion": 1, "label": label, "message": "n/a", "color": "9CA3AF"}
     safe = max(0.0, min(100.0, percent))
     return {
         "schemaVersion": 1,
@@ -350,8 +352,8 @@ def maybe_update_badges(
     except OSError:
         print(f"[WARN] Unable to create badge directory at {badge_dir}")
         return
-    coverage_pct = jacoco["pct"] if jacoco else 0.0
-    mutation_pct = pit["pct"] if pit else 0.0
+    coverage_pct = jacoco["pct"] if jacoco else None
+    mutation_pct = pit["pct"] if pit else None
     dep_vulns = dep_raw["vulnerabilities"] if dep_raw else None
 
     badge_payloads = {
