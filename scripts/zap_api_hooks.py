@@ -11,10 +11,11 @@ import time
 # ModuleType without __file__, so do not derive this path from module metadata.
 STATE_FILE = Path("/zap/wrk/zap-api-state.json")
 STATE = {
-    "schemaVersion": 1, "active_complete": False, "passive_complete": False,
+    "schemaVersion": 2, "active_complete": False, "passive_complete": False,
     "scan_complete": False, "last_progress": None, "request_timeout_seconds": None,
     "native_scan_limit_minutes": None, "native_rule_limit_minutes": None,
     "fail_rules": None, "warn_rules": None, "pass_rules": None,
+    "response_code_counts": None, "response_stats_error": None,
 }
 CLIENT = None
 
@@ -32,6 +33,36 @@ def require_unlimited_native_scan(zap):
     save_state()
     if STATE["native_scan_limit_minutes"] != 0 or STATE["native_rule_limit_minutes"] != 0:
         raise RuntimeError("Native ZAP scan/rule time limits cannot establish complete validation.")
+
+
+def record_response_stats(zap, baseurl):
+    """Preserve findings while independently measuring interference from throttling."""
+    STATE["response_code_counts"] = None
+    STATE["response_stats_error"] = None
+    try:
+        raw = zap.stats.site_stats(baseurl, "stats.code.")
+    except Exception:
+        STATE["response_stats_error"] = "unavailable"
+        save_state()
+        return
+    # ZAP 2.17.1 SiteStatsApiResponse is {site: [{key: numeric_count}]};
+    # the official Python site_stats method unwraps the outer site key only.
+    if type(raw) is not list or len(raw) != 1 or type(raw[0]) is not dict:
+        STATE["response_stats_error"] = "invalid"
+        save_state()
+        return
+    counts = {}
+    for key, value in raw[0].items():
+        if type(key) is not str or not re.fullmatch(r"stats\.code\.[1-5][0-9]{2}", key) or type(value) is not int or value < 0:
+            STATE["response_stats_error"] = "invalid"
+            save_state()
+            return
+        counts[key.removeprefix("stats.code.")] = value
+    if sum(counts.values()) <= 0:
+        STATE["response_stats_error"] = "unobserved"
+    else:
+        STATE["response_code_counts"] = dict(sorted(counts.items()))
+    save_state()
 
 
 class SafeProgress(logging.Handler):
@@ -60,6 +91,8 @@ def zap_started(zap, target):
     if zap.network.set_connection_timeout(10) != "OK" or int(zap.network.get_connection_timeout) != 10:
         raise RuntimeError("ZAP did not confirm the required 10-second connection/read timeout.")
     STATE["request_timeout_seconds"] = 10
+    if zap.stats.option_in_memory_enabled != "true":
+        raise RuntimeError("ZAP in-memory response statistics must be enabled for verifiable scan coverage.")
     require_unlimited_native_scan(zap)
     logger = logging.getLogger()
     for handler in logger.handlers:
@@ -88,6 +121,9 @@ def zap_get_alerts(zap, baseurl, ignore_scan_rules, out_of_scope_dict):
     if int(zap.pscan.records_to_scan) != 0:
         raise RuntimeError("ZAP passive analysis is incomplete; a successful report cannot be claimed.")
     STATE["passive_complete"] = True
+    # Do not interrupt alert/report generation if telemetry fails: preserve the
+    # scanner's real findings, then let the summary fail the coverage contract.
+    record_response_stats(zap, baseurl)
     save_state()
     return zap, baseurl, ignore_scan_rules, out_of_scope_dict
 

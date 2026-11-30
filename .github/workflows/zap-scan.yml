@@ -239,9 +239,17 @@ jobs:
             echo "ERROR: Expected exactly one JAR in target/, found ${#JARS[@]}"
             exit 1
           fi
+          # Only this disposable API scan uses finite test throughput capacities.
+          # Default production limits are exercised by separate rate-limit tests.
           java -jar "${JARS[0]}" \
             --spring.profiles.active=dev \
             --csp.relaxed=false \
+            --rate-limit.login.requests=10000 \
+            --rate-limit.login.duration-seconds=60 \
+            --rate-limit.register.requests=10000 \
+            --rate-limit.register.duration-seconds=60 \
+            --rate-limit.api.requests=10000 \
+            --rate-limit.api.duration-seconds=60 \
             --spring.datasource.url=jdbc:postgresql://localhost:5432/${POSTGRES_DB} \
             --spring.datasource.username="${POSTGRES_USER}" \
             --spring.datasource.password="${POSTGRES_PASSWORD}" \
