@@ -61,7 +61,8 @@ public class GlobalExceptionHandler {
     /**
      * Handles Bean Validation errors from @Valid annotations.
      *
-     * <p>Extracts the first field error message to keep the response simple.
+     * <p>Selects the first sorted field/message pair to keep the response simple and
+     * independent of validation-provider iteration order.
      * Format: "Human Field Name: validation message"
      *
      * @param ex the validation exception containing field errors
@@ -71,6 +72,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleValidation(final MethodArgumentNotValidException ex) {
         final String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> humanizeFieldName(error.getField()) + ": " + error.getDefaultMessage())
+                .sorted()
                 .findFirst()
                 .orElse("Validation failed");
         return ResponseEntity.badRequest().body(new ErrorResponse(message));
@@ -114,7 +116,8 @@ public class GlobalExceptionHandler {
      *
      * <p>This handles constraint violations on @PathVariable and @RequestParam
      * parameters when the controller is annotated with @Validated.
-     * Extracts the first violation message for a simple response.
+     * Sorts the formatted field/message pairs before selecting one for a simple,
+     * deterministic response even when the provider returns an unordered set.
      *
      * @param ex the constraint violation exception
      * @return 400 Bad Request with the first validation error
@@ -129,6 +132,7 @@ public class GlobalExceptionHandler {
                     final String fieldName = lastDot >= 0 ? path.substring(lastDot + 1) : path;
                     return humanizeFieldName(fieldName) + ": " + violation.getMessage();
                 })
+                .sorted()
                 .findFirst()
                 .orElse("Validation failed");
         return ResponseEntity.badRequest().body(new ErrorResponse(message));
