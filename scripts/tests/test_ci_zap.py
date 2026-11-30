@@ -34,6 +34,8 @@ class ZapTests(unittest.TestCase):
     def test_hosted_browser_gate_uses_packaged_app_and_keeps_independent_scan(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/zap-scan.yml").read_text())
         job = workflow["jobs"]["zap-baseline"]
+        self.assertEqual("ubuntu-24.04", job["runs-on"])
+        self.assertEqual("ubuntu-latest", workflow["jobs"]["zap-api-scan"]["runs-on"])
         steps = {step["id"]: step for step in job["steps"] if step.get("id")}
         node = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/setup-node@"))
         self.assertEqual("22", node["with"]["node-version"])

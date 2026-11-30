@@ -19,7 +19,9 @@ concurrency:
 jobs:
   zap-baseline:
     name: ZAP Baseline Scan
-    runs-on: ubuntu-latest
+    # The locked Playwright 1.57 browser dependencies support 24.04, not the
+    # Ubuntu 26.04 image now selected by ubuntu-latest. Keep this pairing explicit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       # CI-only test credentials - these are NOT used in production deployments.
