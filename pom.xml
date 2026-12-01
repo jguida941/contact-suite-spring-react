@@ -40,7 +40,7 @@
         <dependency.check.version>13.0.0</dependency.check.version>
         <dependency.check.skip>false</dependency.check.skip>
         <nvdApiDelay>8000</nvdApiDelay>
-        <pitest.version>1.22.0</pitest.version>
+        <pitest.version>1.22.1</pitest.version>
         <pit.skip>false</pit.skip>
         <spotbugs.skip>false</spotbugs.skip>
         <!-- Integration tests require an explicit PostgreSQL service; skip locally by default -->
